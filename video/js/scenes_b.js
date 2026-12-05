@@ -212,7 +212,7 @@ SC.clash = (c, p) => { // two giants collide, ground cracks
 };
 SC.bomb = (c, p) => { // desert test site, gamma bomb tower, countdown
   const t = p.t, u = p.u; c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#3a5070'], [1, '#e8c890']]); c.fillRect(0, 0, W, H); ground(c, H * .75, '#c9a066', '#7a5a34');
-  cam(c, { z: 1 + u * .2, cy: H * .6 }, () => { c.strokeStyle = '#3a2a1a'; c.lineWidth = 8; const x = W / 2; for (let i = 0; i < 12; i++) { c.beginPath(); c.moveTo(x - 90 + i * 4, H * .76 - i * 40); c.lineTo(x + 90 - i * 4, H * .76 - i * 40 - 40); c.stroke(); } c.beginPath(); c.moveTo(x - 90, H * .76); c.lineTo(x - 40, H * .28); c.moveTo(x + 90, H * .76); c.lineTo(x + 40, H * .28); c.stroke(); c.fillStyle = '#5a6a4a'; rr(c, x - 80, H * .2, 160, 100, 30); c.fill(); });
+  cam(c, { z: 1 + u * .2, cy: H * .6 }, () => puppet(c, 'maestro', W * .5, H * .88, H * .66, { t, dark: .85, rim: '#ffe0a0' }));
   const n = Math.max(0, 3 - Math.floor(u * 3.2)); ctext(c, String(n), W * .85, H * .18, { size: 180, fam: F.mono, w: 400, fill: '#ff3a2a', stroke: '#111', sw: 6 });
 };
 // ============================ SUPERIOR IRON MAN ============================

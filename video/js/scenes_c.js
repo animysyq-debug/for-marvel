@@ -9,6 +9,13 @@ function spaceBG(c, t, col = '#0a1020', seed = 3) {
   c.globalAlpha = 1;
 }
 function planet(c, x, y, R, t, o = {}) { // flat planet: ocean + land blobs + terminator shade
+  if (IMG.p_earth) { // real Earth image (Marvel Database) cut into a disc, slowly turning
+    const im = IMG.p_earth, k = im.width / 1044, sr = 300 * k, scx = 524 * k, scy = 571 * k;
+    c.save(); circ(c, x, y, R); c.clip(); c.translate(x, y); c.rotate(t * .015); c.drawImage(im, scx - sr, scy - sr, sr * 2, sr * 2, -R, -R, R * 2, R * 2); c.restore();
+    if (o.land && o.land !== '#5b7a4a') { c.save(); circ(c, x, y, R); c.clip(); c.globalCompositeOperation = 'color'; c.globalAlpha = .55; c.fillStyle = o.land; c.fillRect(x - R, y - R, R * 2, R * 2); c.restore(); }
+    c.save(); circ(c, x, y, R); c.clip(); c.fillStyle = lg(c, x - R, y - R, x + R, y + R, [[0, 'rgba(255,255,255,.08)'], [.55, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.6)']]); c.fillRect(x - R, y - R, R * 2, R * 2); c.restore();
+    if (o.glow) glowSpot(c, x, y, R * 1.35, o.glow, .25); return;
+  }
   c.save(); circ(c, x, y, R); c.clip();
   c.fillStyle = o.sea || '#2d4f7a'; c.fillRect(x - R, y - R, R * 2, R * 2);
   const r = mulberry(o.seed || 11); c.fillStyle = o.land || '#5b7a4a';
@@ -197,9 +204,11 @@ SC.road = (c, p) => { // night road, headlights; a:{crash} the car spins and hit
   c.fillStyle = '#1e1c28'; poly(c, [[W * .42, H * .6], [W * .58, H * .6], [W * 1.3, H], [-W * .3, H]]); c.fill();
   c.strokeStyle = '#e8d8a0'; c.lineWidth = 8; c.setLineDash([60, 70]); c.lineDashOffset = -t * 900; c.beginPath(); c.moveTo(W / 2, H * .6); c.lineTo(W / 2, H); c.stroke(); c.setLineDash([]);
   for (let i = 0; i < 6; i++) { const z = ((t * .9 + i / 6) % 1), x = lerp(W * .44, -200, z * z), y = lerp(H * .6, H * 1.1, z * z); c.fillStyle = '#2a2836'; c.fillRect(x, y - 260 * z * z - 20, 14 + 30 * z * z, 260 * z * z + 20); glowSpot(c, x + 10, y - 260 * z * z - 20, 120 * z, '#ffcf7a', .4); }
-  const sp = a.crash ? E.inQ(clamp(u * 1.4)) : 0; c.save(); c.translate(W * .52 + sp * 200, H * .82 + Math.sin(t * 30) * 2); c.rotate(sp * 1.6); c.scale(1.2, 1.2);
-  c.fillStyle = '#d8c25a'; rr(c, -230, -90, 460, 110, 26); c.fill(); c.fillStyle = '#c4ad44'; rr(c, -140, -160, 260, 90, 30); c.fill(); c.fillStyle = '#2a3040'; rr(c, -120, -148, 100, 64, 12); c.fill(); rr(c, 0, -148, 100, 64, 12); c.fill();
-  c.fillStyle = '#0a0a10'; circ(c, -140, 22, 46); c.fill(); circ(c, 140, 22, 46); c.fill(); glowSpot(c, 230, -40, 200, '#fff6d0', .7); c.restore();
+  const sp = a.crash ? E.inQ(clamp(u * 1.4)) : 0, cx = W * .5 + sp * 260, cy = H * .8 + Math.sin(t * 30) * 2;
+  c.save(); c.translate(cx, cy); c.rotate(sp * 2.4); c.globalCompositeOperation = 'lighter';
+  for (const sx of [-170, 170]) { glowSpot(c, sx, 0, 260, '#fff2c8', .55); c.fillStyle = '#fffaf0'; ell(c, sx, 0, 46, 18); c.fill(); }
+  c.fillStyle = lg(c, 0, 0, 0, -H * .8, [[0, 'rgba(255,240,200,.18)'], [1, 'rgba(255,240,200,0)']]); poly(c, [[-260, 0], [260, 0], [520, -H * .8], [-520, -H * .8]]); c.fill(); c.restore();
+  if (a.crash && u > .55) { c.save(); c.globalCompositeOperation = 'lighter'; glowSpot(c, cx, cy, 900, '#ffffff', (1 - clamp((u - .55) * 3)) * .9); c.restore(); burst(c, clamp((u - .55) * 2), cx, cy, { n: 90, col: '#cfe0ff', speed: 1300, size: 6, seed: 8, shard: true, grav: 500 }); }
 };
 SC.flower = (c, p) => { // a flower and a hand on the snowy ground, quiet
   const t = p.t, u = p.u; clear(c, '#0c0e18'); c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#121626'], [1, '#2a2e40']]); c.fillRect(0, 0, W, H); ground(c, H * .7, '#cfd6e4', '#8a92a8');
