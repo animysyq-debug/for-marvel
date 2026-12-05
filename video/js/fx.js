@@ -217,6 +217,8 @@ TR.shield = (c, A, B, p) => { // round shield flies across, wipes behind it
   drawShield(c, x, y, R * 1.0, p * 14, true);
 };
 function drawShield(c, x, y, R, rot, hydra) {
+  if (IMGCUT.p_shield4) { c.save(); if (hydra) c.filter = 'grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.8) contrast(1.3)'; prop(c, 'p_shield4', x, y, R * 2.05, { rot, border: 6 }); c.filter = 'none'; c.restore();
+    if (hydra) hydraSkull(c, x, y, R * .0011, 0, '#1a0506'); return; }
   c.save(); c.translate(x, y); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 40 * S;
   const ring = hydra ? ['#7a0f14', '#d9d4c8', '#7a0f14', '#1d1f2a'] : ['#b3202a', '#e8e0d0', '#b3202a', '#23407a'];
   ring.forEach((col, i) => { c.fillStyle = col; circ(c, 0, 0, R * (1 - i * .2)); c.fill(); c.shadowBlur = 0; });

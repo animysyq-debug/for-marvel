@@ -7,6 +7,7 @@ function R(t) {
   const l = sg[sg.length - 1]; return l[2] + (l[1] - l[0]);
 }
 const o = (t, off = 0) => R(t) + off;
+let NOWT = 0;
 let MAIN, BA, BB, BUF, SHOTS = [], FXT = [], DUR = 0;
 function buildTimeline() {
   const raw = TIMELINE(); // [{at (edited s), type, a, tr, trd, look, sec}]
@@ -19,7 +20,7 @@ function sectionAt(T) { const ss = SECTIONS; let s = ss[0]; for (const x of ss) 
 function renderShot(c, s, T) {
   const sec = sectionAt(s.at), pal = PAL[s.pal || sec.pal];
   const t = Math.max(0, T - s.at), p = { t, d: s.d, u: clamp(t / s.d), a: s.a || {}, pal, T, sec, shot: s };
-  c.save(); try { (SC[s.type] || SC.void)(c, p); } catch (e) { console.error(s.type, e); clear(c, '#f0f'); } c.restore();
+  NOWT = T; c.save(); try { (SC[s.type] || SC.void)(c, p); } catch (e) { console.error(s.type, e); clear(c, '#f0f'); } c.restore();
 }
 function shotIndex(T) { let lo = 0, hi = SHOTS.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (SHOTS[m].at <= T) lo = m; else hi = m - 1; } return lo; }
 function drawFrame(f) {

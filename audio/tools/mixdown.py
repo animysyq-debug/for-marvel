@@ -70,6 +70,8 @@ def main():
     g_env = np.repeat(sm, hop); g_env = np.pad(g_env, (0, N - len(g_env)), 'edge')[:N]
     for b, db in D.get('duck', {'music': -9, 'amb': -4}).items(): bus[b] *= (10 ** (db * g_env / 20))[:, None]
     for b, db in D.get('bus_gain', {}).items(): bus[b] *= 10 ** (db / 20)
+    for b, w in D.get('widen', {'amb': 1.6, 'music': 1.35}).items():  # mid/side width
+        m = (bus[b][:, 0] + bus[b][:, 1]) / 2; sd = (bus[b][:, 0] - bus[b][:, 1]) / 2 * w; bus[b] = np.stack([m + sd, m - sd], 1)
     mix = sum(bus.values())
     t0, t1 = opt('--t0', 0), opt('--t1', dur); a0, a1 = int(t0 * SR), int(t1 * SR)
     sf.write(out, mix[a0:a1], SR, subtype='FLOAT')

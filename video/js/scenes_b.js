@@ -20,14 +20,42 @@ function hud(c, t, col) { // HUD rings, ticks, scanlines
   c.restore(); c.save(); c.fillStyle = rgba(col, .05); for (let y = (t * 120) % 6; y < H; y += 6) c.fillRect(0, y, W, 2); c.restore();
   c.save(); font(c, 26, F.mono, 400); c.fillStyle = rgba(col, .75); c.textAlign = 'left'; ['EXTREMIS v2.0', 'SYS: ONLINE', 'КЛИЕНТТЕР: ' + Math.floor(t * 12345 % 99999), 'ТӨЛЕМ: КҮТІЛУДЕ'].forEach((s, i) => c.fillText(s, 70, 90 + i * 38)); c.restore();
 }
-SC.worldmap = (c, p) => { // flat world map being redrawn by a cold hand / lines
-  const t = p.t, u = p.u; clear(c, '#0a1322'); c.strokeStyle = 'rgba(80,140,220,.25)'; c.lineWidth = 1; for (let i = 0; i < 40; i++) { c.beginPath(); c.moveTo(0, i * 30); c.lineTo(W, i * 30); c.stroke(); c.beginPath(); c.moveTo(i * 50, 0); c.lineTo(i * 50, H); c.stroke(); }
-  const conts = [[[.08, .25], [.25, .18], [.3, .35], [.22, .5], [.15, .45]], [[.22, .55], [.3, .55], [.32, .8], [.25, .9], [.22, .7]], [[.45, .2], [.6, .15], [.75, .22], [.8, .4], [.62, .45], [.5, .38]], [[.45, .45], [.56, .45], [.58, .7], [.5, .82], [.45, .62]], [[.78, .65], [.88, .62], [.9, .75], [.8, .78]]];
-  const q = E.ioQ(u);
-  conts.forEach((pts, i) => { const P = pts.map(([x, y]) => [W * x + Math.sin(t * 2 + i) * 6 * q, H * y]); c.fillStyle = mix('#2a3a50', '#2b5fb0', clamp(q * 2 - i * .2)); poly(c, P); c.fill(); c.strokeStyle = '#9cc4ff'; c.lineWidth = 3; c.stroke(); });
-  // redraw line sweeping
-  const x = lerp(-100, W + 100, q); c.save(); c.strokeStyle = '#ffffff'; c.shadowColor = '#7fc0ff'; c.shadowBlur = 20 * S; c.lineWidth = 4; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); c.restore();
-  if (IMGCUT.maker) { c.save(); c.globalAlpha = .55; const sil = silhouette('maker', '#02050c'); const h2 = H * 1.2, w2 = h2 * sil.width / sil.height; c.drawImage(sil, W * .8 - w2 / 2, H - h2 + 120, w2, h2); c.restore(); }
+const WMASK = [
+'                                                            ',
+'          XXXXXXXX  XX          XXX   XXXXXXXXXXXXXXX       ',
+'   XXXXXXXXXXXXXXXXXXX  XX      XXXXXXXXXXXXXXXXXXXXXXXXX    ',
+'  XXXXXXXXXXXXXXXXXXX  XXXX   XXXXXXXXXXXXXXXXXXXXXXXXXXXXX  ',
+'     XXXXXXXXXXXXXXX    X   XXXXXXXXXXXXXXXXXXXXXXXXXXXXX   ',
+'      XXXXXXXXXXXXX        XXXXXXXXXXXXXXXXXXXXXXXXXXXXX     ',
+'       XXXXXXXXXXX         XXX XXXXXXXXXXXXXXXXXXXXXXX       ',
+'        XXXXXXXXX         XXXXXXXXXXXXXXXXXXXXXXXXXX         ',
+'         XXXXXX          XXXXXXXXXXXXXXXXXXXXXXXXX  X        ',
+'          XXXX           XXXXXXXXXX XXXXXXXXXXXXX           ',
+'            XXX          XXXXXXXXXXX  XXXXX  XXXX           ',
+'              XXXXX       XXXXXXXXXX    XXX    XX X         ',
+'              XXXXXXX       XXXXXXX     X       XXX         ',
+'              XXXXXXXX      XXXXXXX               XX X      ',
+'               XXXXXXX      XXXXXX              XXXXXX      ',
+'                XXXXX       XXXXX              XXXXXXXX     ',
+'                XXXX         XXX                XXXXXX      ',
+'                XXX          XX                   XX     X  ',
+'                XX                                       X  ',
+'                 X                                          ',
+'                                                            '];
+SC.worldmap = (c, p) => { // halftone dot-matrix world being "re-written" by the Maker (cold blue scan line)
+  const t = p.t, u = p.u, q = E.ioQ(u); clear(c, '#07101e'); glowSpot(c, W * .45, H * .45, 1100, '#1d4a8a', .35);
+  c.strokeStyle = 'rgba(80,140,220,.12)'; c.lineWidth = 1; for (let i = 0; i < 40; i++) { c.beginPath(); c.moveTo(0, i * 30); c.lineTo(W, i * 30); c.stroke(); c.beginPath(); c.moveTo(i * 50, 0); c.lineTo(i * 50, H); c.stroke(); }
+  const sx = lerp(-100, W + 100, q), cols = WMASK[0].length, rows = WMASK.length, cw = W * .82 / cols, ox = W * .06 + Math.sin(t * .4) * 10, oy = H * .12;
+  cam(c, { z: 1.02 + u * .08, cx: W * .45, cy: H * .45 }, () => {
+    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) if (WMASK[r][k] === 'X') {
+      const x = ox + k * cw, y = oy + r * cw * 1.25, done = x < sx, d = Math.abs(x - sx);
+      const rr = cw * (done ? .36 : .3) * (1 + (d < 80 ? (80 - d) / 80 * .8 : 0));
+      c.fillStyle = done ? (hash(r * 61 + k) < .12 ? '#ff4a3a' : '#5fb0ff') : '#3a4a60'; circ(c, x, y, rr); c.fill();
+    }
+  });
+  c.save(); c.strokeStyle = '#ffffff'; c.shadowColor = '#7fc0ff'; c.shadowBlur = 24 * S; c.lineWidth = 4; c.beginPath(); c.moveTo(sx, 0); c.lineTo(sx, H); c.stroke(); c.restore();
+  if (IMGCUT.maker) puppet(c, 'maker', W * .84, H * 1.12, H * 1.05, { t, rim: '#6fb8ff', dark: .35, flip: true });
+  drift(c, t, { n: 50, seed: 8, col: '#9fd4ff', size: 2, glow: true, alpha: .4 });
 };
 SC.fan = (c, p) => { // real covers fan out like cards; a:{ks, open}
   const t = p.t, u = p.u, a = p.a; clear(c, '#1a1410'); c.fillStyle = rg(c, W / 2, H * .7, 0, 1100, [[0, '#4a3624'], [1, '#0c0806']]); c.fillRect(0, 0, W, H);
@@ -44,7 +72,7 @@ SC.mansion = (c, p) => { // night school mansion; a:{alarm, enter}
     for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) { const x = W * .25 + i * 58, y = H * .45 + j * 85; const on = hash2(i, j) < .55; c.fillStyle = a.alarm ? (Math.sin(t * 10) > 0 ? '#ff3030' : '#5a1010') : (on ? '#ffd27a' : '#1c2030'); rr(c, x, y, 30, 50, 12); c.fill(); }
     c.fillStyle = '#2a1e14'; rr(c, W * .47, H * .62, 110, 160, 50); c.fill();
     for (let i = 0; i < 6; i++) { c.fillStyle = '#05070a'; poly(c, [[i * 330 - 40, H * .8], [i * 330 + 60, H * .4 + hash(i) * 80], [i * 330 + 160, H * .8]]); c.fill(); }
-    if (a.enter) for (let i = 0; i < 5; i++) { const q = clamp(u * 1.5 - i * .12); person(c, lerp(W * .1 + i * 60, W * .5, E.ioQ(q)), H * .8, { h: 220, col: '#030305', rim: '#ff4a3a', pose: 'run', ph: t * 9 + i, hat: i === 1, coat: i === 3 }); }
+    if (a.enter) for (let i = 0; i < 5; i++) { const q = clamp(u * 1.5 - i * .12); person(c, lerp(W * .1 + i * 60, W * .5, E.ioQ(q)), H * .8, { k: ['c_hydra_agent','c_mysterio','c_redskull','c_hydra_agent'][i % 4], h: 220, col: '#030305', rim: '#ff4a3a', pose: 'run', ph: t * 9 + i, hat: i === 1, coat: i === 3 }); }
   });
   if (a.alarm) { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(255,30,30,${.25 * Math.max(0, Math.sin(t * 10))})`; c.fillRect(0, 0, W, H); c.restore(); }
 };
@@ -61,8 +89,8 @@ SC.slash = (c, p) => { // three fast fight cuts: a:{i} silhouette slashes an ene
   const t = p.t, u = p.u, a = p.a, i = a.i || 0; clear(c, '#14060a'); c.fillStyle = rg(c, W / 2, H * .5, 0, 1100, [[0, ['#6a1018', '#3a1a40', '#5a2a10'][i]], [1, '#050203']]); c.fillRect(0, 0, W, H);
   speedLines(c, t, W / 2, H / 2, '#ffd0c0', .25);
   const lx = W * (.35 + i * .1), push = E.outC(clamp(u * 2));
-  person(c, lx + push * 120, H * .92, { h: 700, col: '#050304', rim: '#ffb347', claws: true, pose: 'slash', ph: push * 1.6, facing: i % 2 ? -1 : 1 });
-  person(c, W - lx + push * 200 * (i % 2 ? -1 : 1), H * .92, { h: 620, col: '#0a0507', rim: '#ff3a3a', pose: 'fall', ph: u * 3, facing: i % 2 ? 1 : -1, rot: push * .6 * (i % 2 ? -1 : 1), hat: i === 1, coat: i === 2 });
+  person(c, lx + push * 120, H * .92, { k: 'c_wolverine', h: 700, col: '#050304', rim: '#ffb347', claws: true, pose: 'slash', ph: push * 1.6, facing: i % 2 ? -1 : 1 });
+  person(c, W - lx + push * 200 * (i % 2 ? -1 : 1), H * .92, { k: ['c_cyclops','c_storm','c_nightcrawler','c_colossus','c_nightcrawler','c_sue'][i % 6], h: 620, col: '#0a0507', rim: '#ff3a3a', pose: 'fall', ph: u * 3, facing: i % 2 ? 1 : -1, rot: push * .6 * (i % 2 ? -1 : 1), hat: i === 1, coat: i === 2 });
   c.save(); c.strokeStyle = '#fff'; c.lineWidth = 16 * (1 - u); c.shadowColor = '#ffd27a'; c.shadowBlur = 30 * S; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(W * .3 + k * 60, H * .2 + k * 30); c.lineTo(W * .3 + k * 60 + 700 * E.outC(clamp(u * 3)), H * .2 + k * 30 + 500 * E.outC(clamp(u * 3))); c.stroke(); } c.restore();
 };
 SC.timelapse = (c, p) => { // moon sets, sun rises, silhouettes fight on the horizon
@@ -70,19 +98,19 @@ SC.timelapse = (c, p) => { // moon sets, sun rises, silhouettes fight on the hor
   const mx = W * .8, my = lerp(H * .2, H * 1.1, k); c.fillStyle = '#e9ecf2'; circ(c, mx, my, 60); c.fill();
   const sx = W * .2, sy = lerp(H * 1.1, H * .3, k); glowSpot(c, sx, sy, 500, '#ffd27a', .7 * k); c.fillStyle = '#fff3c0'; circ(c, sx, sy, 80); c.fill();
   ground(c, H * .8, '#140c08', '#050302');
-  for (let i = 0; i < 8; i++) person(c, W * (.1 + i * .11) + Math.sin(t * 7 + i) * 30, H * .82, { h: 180, col: '#050302', pose: i % 2 ? 'slash' : 'run', ph: t * 10 + i, claws: i === 3, facing: i % 2 ? 1 : -1 });
+  for (let i = 0; i < 8; i++) person(c, W * (.1 + i * .11) + Math.sin(t * 7 + i) * 30, H * .82, { k: ['c_wolverine','c_mysterio','c_redskull','c_wolverine','c_hydra_agent'][i % 5], h: 180, col: '#050302', pose: i % 2 ? 'slash' : 'run', ph: t * 10 + i, claws: i === 3, facing: i % 2 ? 1 : -1 });
 };
 SC.dawn = (c, p) => { // dawn, Logan stands, silent; dust
   const t = p.t, u = p.u, a = p.a; c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#d8a870'], [1, '#f3d9a8']]); c.fillRect(0, 0, W, H); glowSpot(c, W * .2, H * .55, 900, '#fff3d0', .6);
   ground(c, H * .82, '#6a4a2e', '#2a1a10');
-  for (let i = 0; i < 7; i++) { c.save(); c.translate(W * (.15 + i * .12), H * .86 + (i % 2) * 20); c.rotate(i % 2 ? 1.5 : -1.5); person(c, 0, 0, { h: 170, col: '#3a2416', ears: i === 2, cape: i === 4 }); c.restore(); }
-  cam(c, { z: 1 + u * .12, cx: W * .6, cy: H * .6 }, () => person(c, W * .6, H * .84, { h: 520, col: '#2a1a10', rim: '#fff0c8', claws: a.claws !== false, ears: true }));
+  for (let i = 0; i < 7; i++) { c.save(); c.translate(W * (.15 + i * .12), H * .86 + (i % 2) * 20); c.rotate(i % 2 ? 1.5 : -1.5); person(c, 0, 0, { k: ['c_cyclops','c_storm','c_nightcrawler','c_colossus','c_nightcrawler','c_sue'][i % 6], h: 170, col: '#3a2416', ears: i === 2, cape: i === 4 }); c.restore(); }
+  cam(c, { z: 1 + u * .12, cx: W * .6, cy: H * .6 }, () => person(c, W * .62, H * 1.3, { k: 'c_oml_stand', h: 1000, col: '#2a1a10', rim: '#fff0c8', claws: a.claws !== false, ears: true }));
   drift(c, t, { n: 80, seed: 9, col: '#fff0d0', size: 2.5, vx: 30, vy: -8, alpha: .5 });
 };
 SC.melt = (c, p) => { // illusion dissolves: scene liquefies in vertical drips, reveals truth
   const t = p.t, u = p.u, a = p.a; clear(TMP2); SC.dawn(TMP2, { ...p, a: {} });
   clear(c, '#1a0a0c'); c.fillStyle = rg(c, W / 2, H / 2, 0, 1000, [[0, '#4a1a20'], [1, '#0a0405']]); c.fillRect(0, 0, W, H);
-  for (let i = 0; i < 6; i++) { c.save(); c.translate(W * (.15 + i * .14), H * .86); c.rotate(i % 2 ? 1.5 : -1.5); person(c, 0, 0, { h: 220, col: '#0a0405', rim: '#ff4a3a', ears: i === 2, cape: i === 4, helmet: i === 0 ? 'cap' : null }); c.restore(); }
+  for (let i = 0; i < 6; i++) { c.save(); c.translate(W * (.15 + i * .14), H * .86); c.rotate(i % 2 ? 1.5 : -1.5); person(c, 0, 0, { k: ['c_cap_ohotmu2','c_cyclops','c_nightcrawler','c_storm','c_sue','c_colossus'][i % 6], h: 220, col: '#0a0405', rim: '#ff4a3a', ears: i === 2, cape: i === 4, helmet: i === 0 ? 'cap' : null }); c.restore(); }
   const q = E.inQ(u), sw = 24;
   for (let x = 0; x < W; x += sw) { const dy = q * (H * 1.3) * (.4 + hash(x) * .9) + Math.sin(x * .03 + t * 3) * 40 * q; const off = Math.sin(t * 6 + x * .02) * 30 * q; c.globalAlpha = 1 - q * .6; c.drawImage(TMP2.canvas, x * S, 0, sw * S, H * S, x + off, dy, sw, H); }
   c.globalAlpha = 1; drift(c, t, { n: 60, seed: 5, col: '#7dff8a', size: 3, glow: true, alpha: .4 * q });
@@ -90,7 +118,7 @@ SC.melt = (c, p) => { // illusion dissolves: scene liquefies in vertical drips, 
 SC.bodies = (c, p) => { // X-men silhouettes lying on the floor (no blood), slow pan
   const t = p.t, u = p.u; clear(c, '#0d0a0c'); c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#2a1e1c'], [1, '#0a0606']]); c.fillRect(0, 0, W, H); glowSpot(c, W * .5, H * .1, 800, '#ffe2b0', .25);
   cam(c, { x: lerp(200, -200, E.ioQ(u)) }, () => { c.fillStyle = '#1a1210'; c.fillRect(-400, H * .7, W + 800, H); const r = mulberry(5);
-    for (let i = 0; i < 8; i++) { c.save(); c.translate(-200 + i * 300 + r() * 60, H * .78 + r() * 120); c.rotate(Math.PI / 2 + (r() - .5) * .5); person(c, 0, 0, { h: 300, col: '#050304', ears: i === 3, cape: i === 5, helmet: i === 1 ? 'cap' : null, pose: i % 2 ? 'fall' : 'stand', ph: i }); c.restore(); } });
+    for (let i = 0; i < 8; i++) { c.save(); c.translate(-200 + i * 300 + r() * 60, H * .78 + r() * 120); c.rotate(Math.PI / 2 + (r() - .5) * .5); person(c, 0, 0, { k: ['c_cyclops','c_cap_ohotmu2','c_storm','c_nightcrawler','c_sue','c_colossus'][i % 6], h: 300, col: '#050304', ears: i === 3, cape: i === 5, helmet: i === 1 ? 'cap' : null, pose: i % 2 ? 'fall' : 'stand', ph: i }); c.restore(); } });
   c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, W, H * .12); c.fillRect(0, H * .88, W, H * .12);
 };
 SC.stamps = (c, p) => { // hero dossiers getting "ҚАЗА ТАПТЫ" stamps; a:{ks}
@@ -100,11 +128,11 @@ SC.stamps = (c, p) => { // hero dossiers getting "ҚАЗА ТАПТЫ" stamps; a
 };
 SC.fist = (c, p) => { // claws retract into a clenched fist (vow) / or slam on a table; a:{mode}
   const t = p.t, u = p.u, a = p.a;
-  if (a.mode === 'retract') { SC.claws(c, { ...p, a: { at: -1, bg: '#1a120c', glow: '#ffcf7a' } }); const q = E.inQ(clamp(u * 1.3)); c.save(); c.fillStyle = `rgba(26,18,12,${q})`; c.fillRect(0, 0, W, H * .66); c.restore(); return; }
+  if (a.mode === 'retract') { SC.pclaws(c, { ...p, a: { at: 2, bg: '#1a120c', glowc: '#ffcf7a' } }); const q = E.inQ(clamp(u * 1.3)); c.save(); c.fillStyle = `rgba(26,18,12,${q})`; c.fillRect(0, 0, W, H * .66); c.restore(); return; }
   clear(c, '#0d100c'); c.fillStyle = rg(c, W / 2, H * .3, 0, 1000, [[0, '#3a4a2a'], [1, '#050604']]); c.fillRect(0, 0, W, H);
-  c.fillStyle = '#2a1e14'; poly(c, [[0, H * .7], [W, H * .7], [W, H], [0, H]]); c.fill();
-  const hit = E.inC(clamp(t / .35)); c.save(); c.translate(W / 2, lerp(-200, H * .62, hit)); c.fillStyle = '#4a7a2a'; rr(c, -260, -200, 520, 320, 90); c.fill(); c.fillStyle = '#3a6020'; for (let i = 0; i < 4; i++) rr(c, -230 + i * 120, -230, 100, 110, 40), c.fill(); c.fillStyle = '#2a4a18'; c.fillRect(-120, -900, 240, 720); c.restore();
-  if (t > .35) { burst(c, clamp((t - .35) / .6), W / 2, H * .72, { n: 50, col: '#c9a66b', speed: 800, size: 8, seed: 2, shard: true, grav: 600 }); }
+  c.fillStyle = '#2a1e14'; poly(c, [[0, H * .78], [W, H * .78], [W, H], [0, H]]); c.fill();
+  const hit = E.inC(clamp(t / .35)); puppet(c, 'maestro', W / 2, lerp(-H * .2, H * .98, hit), H * 1.0, { t, rim: '#7dff3a', bend: hit < 1 ? -.15 : .12, hinge: .45 });
+  if (t > .35) { glowSpot(c, W / 2, H * .8, 700, '#7dff3a', .5 * (1 - clamp((t - .35) / .8))); burst(c, clamp((t - .35) / .6), W / 2, H * .8, { n: 60, col: '#c9a66b', speed: 900, size: 8, seed: 2, shard: true, grav: 600 }); }
 };
 SC.farm = (c, p) => { // desert farm: old Logan + family silhouettes, windmill, dust
   const t = p.t, u = p.u, a = p.a; c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#e2b878'], [1, '#c98a4a']]); c.fillRect(0, 0, W, H); glowSpot(c, W * .78, H * .25, 500, '#fff3c0', .6); c.fillStyle = '#fff3d0'; circ(c, W * .78, H * .25, 70); c.fill();
@@ -112,15 +140,15 @@ SC.farm = (c, p) => { // desert farm: old Logan + family silhouettes, windmill, 
     c.fillStyle = '#b07040'; poly(c, [[-300, H * .72], [W * .3, H * .66], [W * .7, H * .7], [W + 300, H * .66], [W + 300, H], [-300, H]]); c.fill(); ground(c, H * .78, '#8a5630', '#4a2a14');
     c.fillStyle = '#5a3a22'; c.fillRect(W * .12, H * .48, 360, 230); poly(c, [[W * .12 - 30, H * .48], [W * .12 + 180, H * .36], [W * .12 + 390, H * .48]]); c.fill(); c.fillStyle = '#ffd27a'; c.fillRect(W * .12 + 60, H * .55, 60, 60);
     c.save(); c.translate(W * .82, H * .7); c.fillStyle = '#3a2416'; poly(c, [[-12, 0], [12, 0], [6, -360], [-6, -360]]); c.fill(); c.translate(0, -360); c.rotate(t * 1.2); for (let i = 0; i < 6; i++) { c.rotate(TAU / 6); c.fillRect(0, -10, 140, 20); } c.restore();
-    if (a.family !== false) { person(c, W * .45, H * .8, { h: 380, col: '#2a1a10', rim: '#ffe2b0', hat: true }); person(c, W * .52, H * .8, { h: 340, col: '#3a2416', rim: '#ffe2b0' }); person(c, W * .57, H * .8, { h: 190, col: '#3a2416', pose: 'walk', ph: t * 4 }); person(c, W * .6, H * .8, { h: 150, col: '#3a2416', pose: 'walk', ph: t * 4 + 1 }); }
-    if (a.beat) { const hit = Math.sin(t * 5) > .3; person(c, W * .45, H * .8, { h: 380, col: '#2a1a10', rim: '#ffe2b0', hat: true, rot: hit ? -.12 : 0 }); person(c, W * .55, H * .8, { h: 460, col: '#2a3a1a', pose: 'slash', ph: Math.sin(t * 5), facing: -1 }); person(c, W * .64, H * .8, { h: 480, col: '#2a3a1a', facing: -1 }); }
+    if (a.family !== false && !a.beat) { person(c, W * .62, H * .8, { k: 'c_ashley', h: 560, rim: '#ffe2b0', pdark: .9 }); person(c, W * .7, H * .8, { k: 'c_sue', h: 300, pose: 'walk', ph: t * 4, pdark: .9, rim: '#ffe2b0' }); person(c, W * .76, H * .8, { k: 'c_storm', h: 250, pdark: .9, rim: '#ffe2b0' }); person(c, W * .42, H * 1.28, { k: 'c_oml_stand', h: 1000, rim: '#ffe2b0' }); }
+    if (a.beat) { const hit = Math.sin(t * 5) > .3; person(c, W * .66, H * .82, { k: 'hulk_classic', h: 820, facing: -1, rot: Math.sin(t * 5) * .06, tint: '#3a5a1a', tintA: .3 }); person(c, W * .36, H * 1.3, { k: 'c_oml_stand', h: 1000, rim: '#ffe2b0', rot: hit ? -.1 : 0 }); }
   });
   drift(c, t, { n: 70, seed: 4, col: '#fff0d0', size: 2.5, vx: 60, vy: -6, alpha: .5 });
 };
 SC.familyblack = (c, p) => { // family silhouettes, light dies -> black
   const t = p.t, u = p.u; const k = E.inQ(u); c.fillStyle = lg(c, 0, 0, 0, H, [[0, mix('#c98a4a', '#000000', k)], [1, mix('#e2b878', '#050202', k)]]); c.fillRect(0, 0, W, H);
   ground(c, H * .8, mix('#6a4020', '#000000', k), '#000');
-  [[.4, 340], [.47, 190], [.52, 150], [.58, 330]].forEach(([x, h], i) => person(c, W * x, H * .82, { h, col: '#1a0e08', alpha: 1 - k }));
+  [[.36, 560], [.46, 320], [.53, 260], [.62, 600]].forEach(([x, h], i) => person(c, W * x, H * .84, { k: ['c_ashley','c_sue','c_storm','c_tony'][i], h, pdark: .92, rim: '#ffcf7a', alpha: 1 - k }));
   glowSpot(c, W * .2, H * .3, 600, '#ffcf7a', .4 * (1 - k));
 };
 // ============================ MAESTRO ============================
@@ -144,7 +172,7 @@ SC.giant = (c, p) => { // green-glowing giant silhouette grows
   const t = p.t, u = p.u, a = p.a; clear(c, '#0a0f08'); c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#1a2414'], [1, '#050704']]); c.fillRect(0, 0, W, H);
   const g = lerp(.5, 1.1, E.ioQ(u)); glowSpot(c, W / 2, H * .55, 1000 * g, '#7dff3a', .5);
   if (IMGCUT[a.k || 'maestro']) { const sil = silhouette(a.k || 'maestro', '#081004'); const h2 = H * 1.3 * g, w2 = h2 * sil.width / sil.height; c.save(); c.shadowColor = '#9dff5a'; c.shadowBlur = 60 * S; c.drawImage(sil, W / 2 - w2 / 2, H + 80 - h2, w2, h2); c.restore(); }
-  else person(c, W / 2, H, { h: 900 * g, col: '#081004', glow: '#9dff5a', glowR: 80 });
+  else person(c, W / 2, H, { k: 'maestro', h: 900 * g, col: '#081004', glow: '#9dff5a', glowR: 80 });
   drift(c, t, { n: 70, seed: 6, col: '#9dff5a', size: 3, glow: true, alpha: .5 });
 };
 SC.dystopia = (c, p) => { // futuristic city on ruins, searchlights; camera rises
@@ -152,7 +180,7 @@ SC.dystopia = (c, p) => { // futuristic city on ruins, searchlights; camera rise
   cam(c, { y: lerp(220, -40, E.ioQ(u)), z: 1.05 }, () => {
     for (let i = 0; i < 4; i++) { const a = Math.sin(t * .6 + i * 1.7) * .5; c.save(); c.translate(W * (.15 + i * .25), H * .8); c.rotate(a - Math.PI / 2); c.globalCompositeOperation = 'lighter'; c.fillStyle = lg(c, 0, 0, 1400, 0, [[0, 'rgba(190,255,150,.35)'], [1, 'rgba(190,255,150,0)']]); poly(c, [[0, 0], [1400, -120], [1400, 120]]); c.fill(); c.restore(); }
     c.fillStyle = '#0c140c'; for (let i = 0; i < 7; i++) { const x = W * (.1 + i * .13), h = 300 + hash(i) * 400; poly(c, [[x - 80, H * .9], [x - 40, H * .9 - h], [x, H * .9 - h - 120], [x + 40, H * .9 - h], [x + 80, H * .9]]); c.fill(); for (let k = 0; k < 8; k++) { c.fillStyle = '#7dff3a'; c.globalAlpha = .5; c.fillRect(x - 20, H * .9 - h + k * 40, 40, 6); c.globalAlpha = 1; c.fillStyle = '#0c140c'; } }
-    hulkFist(c, W * .5, H * .3, .5, t);
+    puppet(c, 'maestro', W * .5, H * .9, H * .95, { t, dark: .6, rim: '#7dff3a', glow: '#3a8a1a' });
     ground(c, H * .88, '#1a1c14', '#050604');
   });
 };
@@ -160,25 +188,26 @@ function hulkFist(c, x, y, s, t) { c.save(); c.translate(x, y); c.scale(s, s); g
 SC.trophy = (c, p) => { // trophy hall: shield, helmet, cape behind glass, lateral pan
   const t = p.t, u = p.u; clear(c, '#0b0d0a'); c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#1a2016'], [1, '#050604']]); c.fillRect(0, 0, W, H);
   cam(c, { x: lerp(400, -400, E.ioQ(u)) }, () => { for (let i = 0; i < 5; i++) { const x = -300 + i * 600; glowSpot(c, x + 200, H * .2, 500, '#cfffb0', .2); c.fillStyle = 'rgba(140,200,160,.12)'; c.fillRect(x, H * .2, 400, 600); c.strokeStyle = 'rgba(200,255,220,.4)'; c.lineWidth = 4; c.strokeRect(x, H * .2, 400, 600); c.fillStyle = '#1e241a'; c.fillRect(x - 20, H * .2 + 600, 440, 80);
-    if (i === 1) drawShield(c, x + 200, H * .5, 140, .2, false); if (i === 2) { c.fillStyle = '#b32020'; poly(c, [[x + 120, H * .3], [x + 280, H * .3], [x + 330, H * .75], [x + 70, H * .75]]); c.fill(); } if (i === 3) { c.fillStyle = '#c9a03a'; rr(c, x + 110, H * .35, 180, 220, 60); c.fill(); c.fillStyle = '#7a1a1a'; rr(c, x + 140, H * .42, 120, 50, 20); c.fill(); }
-    if (i === 0) { c.fillStyle = '#c8ccd6'; for (let k = 0; k < 3; k++) { poly(c, [[x + 140 + k * 50, H * .7], [x + 160 + k * 50, H * .7], [x + 152 + k * 50, H * .32]]); c.fill(); } } if (i === 4) { c.fillStyle = '#5a6070'; poly(c, [[x + 150, H * .65], [x + 250, H * .65], [x + 200, H * .3]]); c.fill(); }
+    const P = [['p_hammer1', -1.2, 300], ['p_shield4', 0, 300], ['p_simarmor', 0, 520], ['p_shield1', .1, 340], ['c_oml_stand', 0, 0]][i];
+    if (P[2]) prop(c, P[0], x + 200, H * .5 + Math.sin(t * 1.5 + i) * 8, P[2], { rot: P[1] + Math.sin(t + i) * .03, glow: 'rgba(200,255,200,.35)' });
+    else puppet(c, 'c_wolverine', x + 200, H * .8, 520, { t, dark: .5, rim: '#cfffb0' });
     c.fillStyle = 'rgba(255,255,255,.08)'; poly(c, [[x, H * .2], [x + 120, H * .2], [x, H * .5]]); c.fill(); } });
 };
 SC.dust = (c, p) => { // rebels' silhouettes disintegrate into dust
   const t = p.t, u = p.u; clear(c, '#0d100c'); c.fillStyle = rg(c, W / 2, H * .5, 0, 1000, [[0, '#2a3420'], [1, '#050604']]); c.fillRect(0, 0, W, H); ground(c, H * .82, '#1a1c14', '#050604');
-  for (let i = 0; i < 5; i++) { const q = clamp(u * 1.6 - i * .12); const x = W * (.2 + i * .15); if (q < .5) person(c, x, H * .84, { h: 380, col: '#06080a', rim: '#9dff5a', alpha: 1 - q * 2 }); burst(c, q, x, H * .7, { n: 60, col: '#9a9a80', speed: 400, size: 5, seed: i + 3, grav: -200 }); }
+  for (let i = 0; i < 5; i++) { const q = clamp(u * 1.6 - i * .12); const x = W * (.2 + i * .15); if (q < .5) person(c, x, H * .84, { k: ['c_cyclops','c_storm','c_hydra_agent','c_sue','c_nightcrawler'][i % 5], h: 380, col: '#06080a', rim: '#9dff5a', alpha: 1 - q * 2 }); burst(c, q, x, H * .7, { n: 60, col: '#9a9a80', speed: 400, size: 5, seed: i + 3, grav: -200 }); }
   hulkFist(c, W * .5, H * .1, .3, t);
 };
 SC.bunker = (c, p) => { // rebels in a basement around a lamp
   const t = p.t, u = p.u; clear(c, '#0c0906'); const sw = Math.sin(t * 1.4) * .15; c.save(); c.translate(W / 2, 0); c.rotate(sw); c.strokeStyle = '#3a2a1a'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 260); c.stroke(); glowSpot(c, 0, 280, 900, '#ffcf7a', .55); c.fillStyle = '#ffe0a0'; ell(c, 0, 275, 40, 26); c.fill(); c.restore();
   ground(c, H * .82, '#2a1e12', '#0a0604');
-  cam(c, { z: 1 + u * .1 }, () => [[.25, 1, 400], [.4, -1, 360], [.62, 1, 380], [.76, -1, 420]].forEach(([x, f, h], i) => person(c, W * x, H * .86, { h, col: '#120c08', rim: '#ffcf7a', facing: f, coat: i % 2 === 0, hat: i === 3 })));
+  cam(c, { z: 1 + u * .1 }, () => [[.25, 1, 400], [.4, -1, 360], [.62, 1, 380], [.76, -1, 420]].forEach(([x, f, h], i) => person(c, W * x, H * .86, { k: ['c_storm','c_cyclops','c_sue','c_nightcrawler'][i % 4], h, col: '#120c08', rim: '#ffcf7a', facing: f, coat: i % 2 === 0, hat: i === 3 })));
 };
 SC.clash = (c, p) => { // two giants collide, ground cracks
   const t = p.t, u = p.u; clear(c, '#0e120a'); c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#2a3020'], [1, '#5a5038']]); c.fillRect(0, 0, W, H);
   const q = E.inC(clamp(t / .5)); ground(c, H * .82, '#4a4030', '#1a160e');
-  person(c, lerp(W * .1, W * .4, q), H * .86, { h: 720, col: '#1a3a10', rim: '#9dff5a', pose: q < 1 ? 'run' : 'push', ph: t * 8 });
-  person(c, lerp(W * .9, W * .6, q), H * .86, { h: 760, col: '#2a2a18', rim: '#c8ff9a', pose: q < 1 ? 'run' : 'push', ph: t * 8 + 1, facing: -1 });
+  person(c, lerp(W * .1, W * .4, q), H * .86, { k: 'hulk_classic', h: 720, col: '#1a3a10', rim: '#9dff5a', pose: q < 1 ? 'run' : 'push', ph: t * 8 });
+  person(c, lerp(W * .9, W * .6, q), H * .86, { k: 'maestro', h: 760, col: '#2a2a18', rim: '#c8ff9a', pose: q < 1 ? 'run' : 'push', ph: t * 8 + 1, facing: -1 });
   if (q >= 1) { const k = clamp((t - .5) / 1); glowSpot(c, W / 2, H * .4, 900 * E.outC(k), '#ffffff', (1 - k)); c.strokeStyle = '#0a0806'; c.lineWidth = 14; const r = mulberry(4); for (let j = 0; j < 5; j++) { c.beginPath(); let x = W / 2, y = H * .85; c.moveTo(x, y); for (let i = 0; i < 8; i++) { x += (j - 2) * 60 * E.outC(k) + (r() - .5) * 40; y += 20 + r() * 20; c.lineTo(x, y); } c.stroke(); } burst(c, k, W / 2, H * .82, { n: 70, col: '#7a6a4a', speed: 900, size: 10, seed: 6, shard: true, grav: 800 }); }
 };
 SC.bomb = (c, p) => { // desert test site, gamma bomb tower, countdown
@@ -187,15 +216,12 @@ SC.bomb = (c, p) => { // desert test site, gamma bomb tower, countdown
   const n = Math.max(0, 3 - Math.floor(u * 3.2)); ctext(c, String(n), W * .85, H * .18, { size: 180, fam: F.mono, w: 400, fill: '#ff3a2a', stroke: '#111', sw: 6 });
 };
 // ============================ SUPERIOR IRON MAN ============================
-SC.mask = (c, p) => { // flat white-gold faceplate with a smiling line, slow glint
-  const t = p.t, u = p.u, a = p.a; clear(c, '#0c0e14'); c.fillStyle = rg(c, W / 2, H / 2, 0, 1000, [[0, '#2a2c38'], [1, '#06070a']]); c.fillRect(0, 0, W, H); hud(c, t, '#f0c75e');
-  const z = 1 + u * .1; c.save(); c.translate(W / 2, H * .52); c.scale(z, z);
-  c.fillStyle = lg(c, -300, 0, 300, 0, [[0, '#9aa0ac'], [.5, '#f4f2ec'], [1, '#8a909c']]); c.beginPath(); c.moveTo(-260, -320); c.quadraticCurveTo(0, -420, 260, -320); c.lineTo(250, 80); c.quadraticCurveTo(200, 300, 0, 360); c.quadraticCurveTo(-200, 300, -250, 80); c.closePath(); c.fill();
-  c.fillStyle = '#c9a03a'; c.beginPath(); c.moveTo(-180, -200); c.lineTo(180, -200); c.lineTo(150, 120); c.quadraticCurveTo(0, 230, -150, 120); c.closePath(); c.fill();
-  const eg = .7 + .3 * Math.sin(t * 3); c.fillStyle = `rgba(200,230,255,${eg})`; c.shadowColor = '#bfe0ff'; c.shadowBlur = 30 * S; poly(c, [[-150, -120], [-40, -110], [-60, -80], [-140, -90]]); c.fill(); poly(c, [[150, -120], [40, -110], [60, -80], [140, -90]]); c.fill(); c.shadowColor = 'transparent';
-  if (a.smile !== false) { c.strokeStyle = '#2a2210'; c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(-100, 90); c.quadraticCurveTo(0, 150 + 20 * E.outC(u), 100, 90); c.stroke(); }
-  const gx = lerp(-400, 400, (t * .5) % 1); c.globalCompositeOperation = 'lighter'; c.fillStyle = lg(c, gx - 80, 0, gx + 80, 0, [[0, 'rgba(255,255,255,0)'], [.5, 'rgba(255,255,255,.4)'], [1, 'rgba(255,255,255,0)']]); c.fillRect(-300, -420, 600, 800);
+SC.mask = (c, p) => { // PNG Superior armour paper puppet: extreme close-up on the helmet, eyes glow, cold glint; a:{dim}
+  const t = p.t, u = p.u, a = p.a; clear(c, '#0c0e14'); c.fillStyle = rg(c, W / 2, H / 2, 0, 1000, [[0, a.dim ? '#14161e' : '#2a2c38'], [1, '#06070a']]); c.fillRect(0, 0, W, H); if (!a.dim) hud(c, t, '#f0c75e');
+  const hh = H * 3.6, z = 1 + u * .1; c.save(); c.translate(W / 2, H * .45); c.scale(z, z); c.translate(-W / 2, -H * .45);
+  puppet(c, 'p_simarmor', W * (a.x ?? .63), H * .38 + hh * .9, hh, { t, rim: a.dim ? '#3a4a6a' : '#f0c75e', dark: a.dim ? .75 : 0, jitter: .6 });
   c.restore();
+  if (!a.dim) { const gx = lerp(-W * .3, W * 1.3, (t * .5) % 1); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = lg(c, gx - 120, 0, gx + 120, 0, [[0, 'rgba(255,255,255,0)'], [.5, 'rgba(255,250,230,.25)'], [1, 'rgba(255,255,255,0)']]); c.fillRect(0, 0, W, H); c.restore(); }
 };
 SC.contract = (c, p) => { // a hand offers a contract: "ҚОЛ ҚОЙ" blinking
   const t = p.t, u = p.u, a = p.a; clear(c, '#0e0f14'); c.fillStyle = rg(c, W / 2, H / 2, 0, 1000, [[0, '#3a3424'], [1, '#07080b']]); c.fillRect(0, 0, W, H);
@@ -211,7 +237,7 @@ SC.spell = (c, p) => { // giant spell circle in the sky over hero/villain silhou
   drawSigil(c, W / 2, H * .35, 520 + u * 60, t * .6, .9, '#ffcf6a');
   const flip = a.invert ? E.ioC(clamp((u - .2) * 1.6)) : 0;
   for (let i = 0; i < 8; i++) { const good = i < 4, warm = good ? '#ffcf7a' : '#ff3030', cold = good ? '#ff3030' : '#ffcf7a', col = flip > .5 ? cold : warm; const x = W * (.12 + i * .108);
-    c.save(); c.translate(x, H * .9); c.scale(1, Math.abs(Math.cos(flip * Math.PI)) * (flip > .5 ? -1 : 1) || .02); person(c, 0, 0, { h: 300, col: '#050308', rim: col, glow: col, glowR: 20, helmet: i === 1 ? 'cap' : null, cape: i === 6, ears: i === 2 }); c.restore(); }
+    c.save(); c.translate(x, H * .9); c.scale(1, Math.abs(Math.cos(flip * Math.PI)) * (flip > .5 ? -1 : 1) || .02); person(c, 0, 0, { k: ['c_cap_ohotmu2','m_hydra_cap_06','c_wolverine','c_redskull','c_storm','c_mysterio','c_thor'][i % 7], h: 300, col: '#050308', rim: col, glow: col, glowR: 20, helmet: i === 1 ? 'cap' : null, cape: i === 6, ears: i === 2 }); c.restore(); }
 };
 SC.bridge = (c, p) => { // Golden-Gate-like bridge in neon night
   const t = p.t, u = p.u; nightSky(c, t, '#05070f', '#1c2240', false); cam(c, { x: lerp(150, -150, E.ioQ(u)) }, () => {
@@ -250,11 +276,12 @@ SC.windows = (c, p) => { // city windows light up in a wave (gold) or black out;
 SC.strings = (c, p) => { // people as puppets on gold strings from a gauntlet above
   const t = p.t, u = p.u; clear(c, '#0b0c12'); c.fillStyle = rg(c, W / 2, 0, 0, 1200, [[0, '#3a3420'], [1, '#06070a']]); c.fillRect(0, 0, W, H);
   c.fillStyle = lg(c, 0, -60, 0, 60, [[0, '#f4f2ec'], [1, '#a0a6b2']]); rr(c, W * .25, 60, W * .5, 120, 50); c.fill();
-  for (let i = 0; i < 7; i++) { const x = W * (.15 + i * .117), sway = Math.sin(t * 2 + i) * 20, y = H * .9 + Math.sin(t * 3 + i) * 15; c.strokeStyle = 'rgba(255,220,130,.7)'; c.lineWidth = 2; [[-.05, -.82], [.05, -.82], [0, -.95]].forEach(([dx, dy]) => { c.beginPath(); c.moveTo(W * .3 + i * W * .067, 170); c.lineTo(x + sway + dx * 360, y + dy * 360); c.stroke(); }); person(c, x + sway, y, { h: 360, col: '#06070a', rim: '#ffd27a', pose: 'hang', rot: sway * .004 }); }
+  for (let i = 0; i < 7; i++) { const x = W * (.15 + i * .117), sway = Math.sin(t * 2 + i) * 20, y = H * .9 + Math.sin(t * 3 + i) * 15; c.strokeStyle = 'rgba(255,220,130,.7)'; c.lineWidth = 2; [[-.05, -.82], [.05, -.82], [0, -.95]].forEach(([dx, dy]) => { c.beginPath(); c.moveTo(W * .3 + i * W * .067, 170); c.lineTo(x + sway + dx * 360, y + dy * 360); c.stroke(); }); person(c, x + sway, y, { k: ['c_storm','c_cyclops','c_sue','c_nightcrawler'][((x / 300) | 0) % 4], h: 360, col: '#06070a', rim: '#ffd27a', pose: 'hang', rot: sway * .004 }); }
 };
-SC.palm = (c, p) => { // armoured open palm, no weapon
-  const t = p.t, u = p.u; clear(c, '#0c0e14'); c.fillStyle = rg(c, W / 2, H / 2, 0, 1000, [[0, '#2a2c38'], [1, '#06070a']]); c.fillRect(0, 0, W, H);
-  c.save(); c.translate(W / 2, H * .62); const z = 1 + u * .12; c.scale(z, z); c.fillStyle = lg(c, -200, 0, 200, 0, [[0, '#9aa0ac'], [.5, '#f4f2ec'], [1, '#8a909c']]); rr(c, -220, -160, 440, 380, 80); c.fill();
-  for (let i = 0; i < 4; i++) { rr(c, -200 + i * 105, -480, 85, 340, 40); c.fill(); } rr(c, 200, -120, 220, 90, 40); c.fill(); c.fillStyle = '#c9a03a'; rr(c, -240, 200, 480, 300, 30); c.fill();
-  glowSpot(c, 0, 20, 160, '#cfe8ff', .4 + .2 * Math.sin(t * 4)); c.fillStyle = '#e8f4ff'; circ(c, 0, 20, 40); c.fill(); c.restore();
+SC.palm = (c, p) => { // PNG armour: camera on the raised open palm, repulsor charging (no shot fired)
+  const t = p.t, u = p.u; clear(c, '#0c0e14'); c.fillStyle = rg(c, W / 2, H / 2, 0, 1000, [[0, '#2a2c38'], [1, '#06070a']]); c.fillRect(0, 0, W, H); hud(c, t, '#cfe8ff');
+  const hh = H * 3.0, z = 1 + u * .14; c.save(); c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-W / 2, -H / 2);
+  puppet(c, 'p_simarmor', W * .2, H * .2 + hh * .92, hh, { t, rim: '#cfe8ff', jitter: .6 });
+  c.restore();
+  const g = .5 + .3 * Math.sin(t * 5) + u * .3; glowSpot(c, W * .6, H * .3, 380 + u * 200, '#cfe8ff', .5 * g); c.fillStyle = `rgba(240,250,255,${.6 * g})`; circ(c, W * .6, H * .3, 30 + u * 20); c.fill();
 };

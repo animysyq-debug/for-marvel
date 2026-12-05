@@ -41,7 +41,7 @@ SC.img = (c, p) => {
     c.restore();
   }
   if (a.tint) { c.save(); c.globalCompositeOperation = a.tintOp || 'soft-light'; c.globalAlpha = a.tintA ?? .5; c.fillStyle = a.tint; c.fillRect(0, 0, W, H); c.restore(); }
-  drift(c, t, { n: 40, seed: 11, col: a.dust || '#fff2d8', size: 2.5, vy: -12, vx: 8, alpha: .35 });
+  drift(c, t, { n: 40, seed: 11, col: typeof a.dust === 'string' ? a.dust : '#fff2d8', size: 2.5, vy: -12, vx: 8, alpha: .35 });
 };
 function zoomRectOf(r, z, fx = .5, fy = .5) { const w = (r[2] - r[0]) / z, h = (r[3] - r[1]) / z, cx = lerp(r[0], r[2], fx), cy = lerp(r[1], r[3], fy); return [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]; }
 function drawCut(c, k, r, x = 0, y = 0, w = W, h = H) { // cutout image mapped like drawCover of rect r (no safe clamp)

@@ -3,6 +3,19 @@
 // ---------- flat figure (silhouette-ish, cut-out limbs) ----------
 // o: {h, col, rim, rimA, facing, pose:'stand'|'walk'|'push'|'fall'|'run'|'slash'|'kneel'|'arms', ph, helmet:'cap', shield, claws, coat, hat, cape, glow}
 function person(c, x, y, o = {}) {
+  if (o.k && IMGCUT[o.k]) { // paper cut-out puppet from a real comic figure
+    const pose = o.pose || 'stand', ph = o.ph || 0, t = o.t ?? NOWT;
+    const q = { t, flip: (o.facing || 1) * (o.kf || 1) < 0, seed: o.seed || (x * .013 + o.h * .007), rim: o.rim, alpha: o.alpha, glow: o.glow,
+      dark: o.pdark ?? (o.sil ? .82 : 0), tint: o.tint, tintA: o.tintA, hinge: .5, rot: o.rot || 0, jitter: o.jitter ?? 1 };
+    if (pose === 'walk' || pose === 'run') q.walk = pose === 'run' ? 3 : 1.8;
+    if (pose === 'push') { q.bend = .32; q.rot += .05; }
+    if (pose === 'fall') { q.rot += ph * .9 + Math.sin(ph) * .4; q.hinge = 0; }
+    if (pose === 'slash') { q.bend = -.25 + Math.sin(ph) * .35; }
+    if (pose === 'kneel') { q.bend = .2; }
+    if (pose === 'arms') { q.bob = 3; }
+    if (o.talk) q.nod = 9;
+    return puppet(c, o.k, x, y, o.h || 400, q);
+  }
   const h = o.h || 400, col = o.col || '#15141a', f = o.facing || 1, ph = o.ph || 0, pose = o.pose || 'stand';
   const hip = [0, -h * .5], sh = [0, -h * .82], head = [0, -h * .92];
   let lL = [[-.03, 0], [-.05, .5]], lR = [[.03, 0], [.05, .5]], aL = [[-.05, -.82], [-.1, -.5]], aR = [[.05, -.82], [.1, -.5]], lean = 0;
@@ -99,7 +112,7 @@ SC.sky = (c, p) => { // a:{view:'wide'|'side'|'down', fall}
   if (a.view === 'down') { // looking down from the ramp: clouds far below, body falls away
     clear(c, '#1b2235'); cloudBank(c, t, H * .25, 1.3, '#3b465f', '#56627c', 80, 3, 1); cloudBank(c, t, H * .55, 1.8, '#2c3550', '#47536e', 160, 5, 1);
     const s = lerp(1, .08, E.outC(u)), x = W / 2 + Math.sin(t * 2) * 40 * s, y = H * .35 + u * 260;
-    person(c, x, y, { h: 520 * s, pose: 'fall', ph: t * 6, col: '#0c0d12', rim: '#7c8db0' });
+    person(c, x, y, { k: 'c_jackflag', h: 520 * s, pose: 'fall', ph: t * 6, col: '#0c0d12', rim: '#7c8db0' });
     // ramp edge foreground
     c.fillStyle = '#121419'; poly(c, [[0, H], [0, H - 140], [W, H - 90], [W, H]]); c.fill(); c.fillStyle = '#c9a03a'; for (let i = 0; i < 14; i++) { poly(c, [[i * 150, H - 135 + i * 3.5], [i * 150 + 70, H - 132 + i * 3.5], [i * 150 + 40, H - 118 + i * 3.5], [i * 150 - 30, H - 121 + i * 3.5]]); c.fill(); }
     speedLines(c, t, W / 2, H * .4, '#c8d4f0', .2);
@@ -138,46 +151,30 @@ SC.cabin = (c, p) => { // a:{v:'wide'|'partner'|'feet'|'door'|'push'|'edge'}
   const t = p.t, u = p.u, a = p.a, v = a.v || 'wide';
   const shake = (hash(Math.floor(t * 20)) - .5) * 4;
   c.save(); c.translate(shake, shake * .5);
-  if (v === 'wide') { cam(c, { z: 1.0 + u * .12, cx: W * .6 }, () => { cabinBG(c, t); person(c, W * .86, H * .9, { h: 430, col: '#16121a', rim: '#ff6a50' }); person(c, W * .42, H * 1.08, { h: 900, col: '#0e0b10', rim: '#ff5a40', helmet: 'cap', shield: true, facing: 1 }); }); }
-  if (v === 'partner') { cam(c, { z: 1.1 + u * .1, cx: W * .7 }, () => { cabinBG(c, t, { light: .8 }); person(c, W * .72, H * 1.02, { h: 760, col: '#191419', rim: '#ff7a60', facing: -1 }); }); }
-  if (v === 'face') { // partner close-up: flat vector face, half in red cabin light, trusting half-smile
-    cabinBG(c, t, { light: .7 }); const z = 1 + u * .08; c.save(); c.translate(W * .56 + u * 20, H * .6); c.scale(z, z);
-    c.fillStyle = '#15141b'; rr(c, -360, 190, 720, 420, 140); c.fill(); // jacket
-    c.fillStyle = '#23222b'; poly(c, [[-120, 190], [0, 300], [120, 190], [70, 180], [0, 240], [-70, 180]]); c.fill(); // collar
-    c.fillStyle = '#9c6f58'; rr(c, -62, 90, 124, 130, 34); c.fill(); // neck
-    c.fillStyle = '#c99476'; c.beginPath(); c.moveTo(-150, -120); c.quadraticCurveTo(-170, 60, -90, 140); c.quadraticCurveTo(0, 200, 90, 140); c.quadraticCurveTo(170, 60, 150, -120); c.quadraticCurveTo(0, -260, -150, -120); c.fill(); // head
-    c.fillStyle = '#b07e62'; ell(c, -158, -20, 24, 44); c.fill(); ell(c, 158, -20, 24, 44); c.fill(); // ears
-    const sh = lg(c, -150, 0, 160, 0, [[0, 'rgba(40,20,30,.0)'], [.45, 'rgba(40,20,30,.05)'], [.62, 'rgba(60,16,22,.55)'], [1, 'rgba(30,8,14,.75)']]);
-    c.fillStyle = sh; c.beginPath(); c.moveTo(-150, -120); c.quadraticCurveTo(-170, 60, -90, 140); c.quadraticCurveTo(0, 200, 90, 140); c.quadraticCurveTo(170, 60, 150, -120); c.quadraticCurveTo(0, -260, -150, -120); c.fill();
-    c.fillStyle = '#2b201c'; c.beginPath(); c.moveTo(-160, -60); c.quadraticCurveTo(-180, -230, 0, -235); c.quadraticCurveTo(180, -230, 160, -60); c.quadraticCurveTo(120, -150, 30, -140); c.quadraticCurveTo(-90, -150, -160, -60); c.fill(); // hair
-    const blink = (t % 2.2) > 2.05 ? .15 : 1;
-    c.fillStyle = '#efe4da'; ell(c, -60, -30, 26, 13 * blink); c.fill(); ell(c, 60, -30, 26, 13 * blink); c.fill();
-    c.fillStyle = '#2a1c16'; ell(c, -56, -30, 11, 11 * blink); c.fill(); ell(c, 56, -30, 11, 11 * blink); c.fill();
-    c.strokeStyle = '#2b201c'; c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(-98, -70); c.quadraticCurveTo(-60, -84, -28, -72); c.stroke(); c.beginPath(); c.moveTo(28, -72); c.quadraticCurveTo(60, -84, 98, -70); c.stroke();
-    c.fillStyle = 'rgba(90,50,40,.45)'; poly(c, [[0, -30], [-20, 40], [16, 44]]); c.fill(); // nose shade
-    c.strokeStyle = '#6e3a30'; c.lineWidth = 7; c.beginPath(); c.moveTo(-42, 92); c.quadraticCurveTo(0, 108 + Math.sin(t * 2) * 2, 46, 86); c.stroke(); // half-smile
-    c.strokeStyle = 'rgba(255,110,80,.8)'; c.lineWidth = 6; c.beginPath(); c.moveTo(152, -110); c.quadraticCurveTo(168, 60, 92, 140); c.stroke(); // red rim
-    c.restore(); glowSpot(c, W * .85, H * .25, 300, '#ff3c32', .2);
+  if (v === 'wide') { cam(c, { z: 1.0 + u * .12, cx: W * .6 }, () => { cabinBG(c, t); person(c, W * .86, H * .9, { k: 'c_jack_ohotmu', h: 430, col: '#16121a', rim: '#ff6a50' }); person(c, W * .42, H * 1.08, { k: 'c_cap_ohotmu2', h: 900, col: '#0e0b10', rim: '#ff5a40', helmet: 'cap', shield: true, facing: 1 }); }); }
+  if (v === 'partner') { cam(c, { z: 1.1 + u * .1, cx: W * .7 }, () => { cabinBG(c, t, { light: .8 }); person(c, W * .72, H * 1.02, { k: 'c_jack_ohotmu', h: 760, col: '#191419', rim: '#ff7a60', facing: -1 }); }); }
+  if (v === 'face') { // partner close-up: paper puppet of the comic partner, framed at chest height, trusting
+    cabinBG(c, t, { light: .7 }); const z = 1 + u * .08; c.save(); c.translate(W * .55, H * 1.0); c.scale(z, z);
+    person(c, 0, 1150, { k: 'c_jack_ohotmu', h: 2300, rim: '#ff7a60', talk: true }); c.restore(); glowSpot(c, W * .85, H * .25, 300, '#ff3c32', .2);
   }
-  if (v === 'feet') { // low angle: boots walking slowly on the ribbed floor
+  if (v === 'feet') { // low angle: Cap walks slowly along the ribbed floor, legs only
     c.fillStyle = '#140d0f'; c.fillRect(0, 0, W, H); cabinBG(c, t, { light: .9 }); c.fillStyle = '#1a1113'; c.fillRect(0, H * .66, W, H);
     for (let i = 0; i < 14; i++) { c.fillStyle = i % 2 ? '#24181a' : '#1d1315'; c.fillRect(0, H * .66 + i * 30, W, 15); }
-    const step = t * 1.6; [0, 1].forEach(k => { const ph = step + k * .5, fr = ph % 1, lift = Math.sin(fr * Math.PI) * (fr < .5 ? 60 : 0); const x = W * .2 + Math.floor(ph) * 380 + E.ioQ(Math.min(1, fr * 2)) * 380 - k * 190 + u * 60;
-      c.fillStyle = '#0c0a0e'; rr(c, x - 60, H * .2 - lift, 120, H * .55, 30); c.fill(); c.fillStyle = '#2a1f24'; rr(c, x - 90, H * .72 - lift, 220, 90, 30); c.fill(); c.fillStyle = 'rgba(255,90,70,.35)'; c.fillRect(x - 60, H * .2 - lift, 10, H * .5); });
+    person(c, W * .25 + u * W * .35, H * 1.02, { k: 'c_cap_ohotmu2', h: 2500, pose: 'walk', rim: '#ff5a40' });
   }
   if (v === 'door') { // ramp door opens, wind rushes
-    const op = E.ioC(clamp(u * 1.4)); cam(c, { z: 1.25 - u * .1, cx: W * .72, cy: H * .5 }, () => { cabinBG(c, t, { open: op, green: true }); person(c, W * .66, H * .82, { h: 300, col: '#1a1418', rim: '#9fb0e0', facing: 1 }); });
+    const op = E.ioC(clamp(u * 1.4)); cam(c, { z: 1.25 - u * .1, cx: W * .72, cy: H * .5 }, () => { cabinBG(c, t, { open: op, green: true }); person(c, W * .66, H * .82, { k: 'c_jack_ohotmu', h: 300, col: '#1a1418', rim: '#9fb0e0', facing: 1 }); });
     drift(c, t, { n: 90, seed: 31, col: '#dfe6ff', size: 2, vx: -900, vy: 40, alpha: .4 });
   }
   if (v === 'push') { // Cap shoves the partner out of the open ramp
     const q = clamp(u * 1.6), pu = E.inQ(clamp((u - .2) / .4));
     cam(c, { z: 1.25, cx: W * .72, cy: H * .5 }, () => { cabinBG(c, t, { open: 1, green: true });
-      person(c, W * .66 + pu * 140, H * .82 - pu * 40, { h: 300 * (1 - pu * .3), col: '#1a1418', rim: '#9fb0e0', pose: pu > .2 ? 'fall' : 'stand', ph: t * 5, rot: pu * 1.2 });
-      person(c, lerp(W * .45, W * .6, E.outC(q)), H * .95, { h: 520, col: '#0e0b10', rim: '#ff5a40', helmet: 'cap', shield: true, pose: q > .3 ? 'push' : 'walk', ph: t * 6 }); });
+      person(c, W * .66 + pu * 140, H * .82 - pu * 40, { k: 'c_jackflag', h: 300 * (1 - pu * .3), col: '#1a1418', rim: '#9fb0e0', pose: pu > .2 ? 'fall' : 'stand', ph: t * 5, rot: pu * 1.2 });
+      person(c, lerp(W * .45, W * .6, E.outC(q)), H * .95, { k: 'c_cap_ohotmu2', h: 520, col: '#0e0b10', rim: '#ff5a40', helmet: 'cap', shield: true, pose: q > .3 ? 'push' : 'walk', ph: t * 6 }); });
     drift(c, t, { n: 90, seed: 31, col: '#dfe6ff', size: 2, vx: -900, vy: 40, alpha: .4 });
   }
   if (v === 'edge') { // Cap at the edge, from behind, wind whipping
-    cam(c, { z: 1.4 + u * .15, cx: W * .72, cy: H * .52 }, () => { cabinBG(c, t, { open: 1, green: true, light: .6 }); person(c, W * .7 + Math.sin(t * 7) * 2, H * .8, { h: 380, col: '#0b0a0e', rim: '#9fb0e0', helmet: 'cap', shield: true, rimA: .6 }); });
+    cam(c, { z: 1.4 + u * .15, cx: W * .72, cy: H * .52 }, () => { cabinBG(c, t, { open: 1, green: true, light: .6 }); person(c, W * .7 + Math.sin(t * 7) * 2, H * .8, { k: 'c_cap_ohotmu2', h: 380, col: '#0b0a0e', rim: '#9fb0e0', helmet: 'cap', shield: true, rimA: .6 }); });
     drift(c, t, { n: 110, seed: 41, col: '#dfe6ff', size: 2, vx: -1100, vy: 30, alpha: .35 });
   }
   c.restore();
@@ -280,8 +277,8 @@ SC.claws = (c, p) => { // macro: three blades shoot out, metal glint
 SC.xfall = (c, p) => { // X-men silhouettes fall one by one at night (no blood)
   const t = p.t, u = p.u; nightSky(c, t, '#14070a', '#3a0f14', true, W * .2, H * .2); ground(c, H * .8, '#1a0a0c', '#070304');
   for (let i = 0; i < 6; i++) { const q = clamp((u - i * .1) * 4), x = W * (.25 + i * .1), fall = E.inQ(q);
-    c.save(); c.translate(x, H * .8); c.rotate(fall * (i % 2 ? 1.45 : -1.45)); person(c, 0, 0, { h: 330, col: '#070405', rim: '#ff3a2a', ears: i === 2, cape: i === 4, t }); c.restore(); }
-  person(c, W * .82, H * .82, { h: 420, col: '#050304', rim: '#ffb347', claws: true, pose: 'slash', ph: Math.sin(t * 4) * .5, facing: -1 });
+    c.save(); c.translate(x, H * .8); c.rotate(fall * (i % 2 ? 1.45 : -1.45)); person(c, 0, 0, { k: ['c_cyclops','c_storm','c_nightcrawler','c_colossus','c_nightcrawler','c_sue'][i % 6], h: 330, col: '#070405', rim: '#ff3a2a', ears: i === 2, cape: i === 4, t }); c.restore(); }
+  person(c, W * .82, H * .82, { k: 'c_wolverine', h: 420, col: '#050304', rim: '#ffb347', claws: true, pose: 'slash', ph: Math.sin(t * 4) * .5, facing: -1 });
 };
 SC.scales = (c, p) => { // balance tilts from warm to red
   const t = p.t, u = p.u; clear(c, '#120f12'); const tilt = kf([[0, -.25], [.5, -.05], [1, .32]], u);
@@ -296,8 +293,8 @@ SC.shadowself = (c, p) => { // hero silhouette whose shadow starts moving on its
   const t = p.t, u = p.u; clear(c, '#d9c9a8'); c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#e9dcc0'], [1, '#8a7a62']]); c.fillRect(0, 0, W, H);
   glowSpot(c, W * .2, H * .2, 600, '#fff3d0', .5); c.fillStyle = '#7a6a54'; c.fillRect(0, H * .82, W, H);
   // shadow on the wall, grows and turns red
-  const g = 1 + u * .5; c.save(); c.translate(W * .62, H * .82); c.scale(g, g); person(c, 0, 0, { h: 640, col: `rgba(${lerp(40, 120, u)},10,15,.85)`, pose: u > .5 ? 'slash' : 'stand', ph: t * 2, facing: -1, eyes: u > .55 ? '#ff2a2a' : null }); c.restore();
-  person(c, W * .38, H * .86, { h: 520, col: '#2a2420', rim: '#ffe2a8', helmet: 'cap', shield: true, shieldFront: true });
+  const g = 1 + u * .5; c.save(); c.translate(W * .62, H * .82); c.scale(g, g); person(c, 0, 0, { k: 'm_hydra_cap_06', h: 640, col: `rgba(${lerp(40, 120, u)},10,15,.85)`, pose: u > .5 ? 'slash' : 'stand', ph: t * 2, facing: -1, eyes: u > .55 ? '#ff2a2a' : null }); c.restore();
+  person(c, W * .38, H * .86, { k: 'c_cap_ohotmu2', h: 520, col: '#2a2420', rim: '#ffe2a8', helmet: 'cap', shield: true, shieldFront: true });
 };
 // 6 villain cards flip in rapid succession, then a 7th: silhouette + "?"
 SC.cards = (c, p) => {
@@ -357,7 +354,7 @@ SC.mirror = (c, p) => { // Cap looks into a mirror: reflection is Hydra Cap; mir
   if (u > .55) { const q = clamp((u - .55) * 4); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; const r = mulberry(3); for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(mx + 40, my - 60); let x = mx + 40, y = my - 60; const an = i / 9 * TAU; for (let k = 0; k < 5; k++) { x += Math.cos(an + (r() - .5)) * 90 * q; y += Math.sin(an + (r() - .5)) * 90 * q; c.lineTo(x, y); } c.stroke(); } }
   c.restore();
   // Cap from behind (left foreground)
-  person(c, W * .24, H * 1.12, { h: 1000, col: '#0b090c', rim: '#ffb35a', helmet: 'cap', shield: true });
+  person(c, W * .24, H * 1.12, { k: 'c_cap_ohotmu2', h: 1000, col: '#0b090c', rim: '#ffb35a', helmet: 'cap', shield: true });
 };
 SC.usmap = (c, p) => { // flat USA map: red fills or splits; a:{mode:'fill'|'split'}
   const t = p.t, u = p.u, a = p.a; clear(c, '#1b1d24'); c.fillStyle = '#23262f'; for (let i = 0; i < 20; i++) { c.fillRect(0, i * 60, W, 1); c.fillRect(i * 100, 0, 1, H); }
@@ -373,12 +370,12 @@ SC.rally = (c, p) => { // Hydra Cap at a podium, red banners, crowd silhouettes
   const t = p.t, u = p.u; clear(c, '#1a0a0c'); c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#3a0e12'], [1, '#0d0506']]); c.fillRect(0, 0, W, H);
   for (let i = 0; i < 5; i++) { const x = 160 + i * 400, sw = Math.sin(t * 2 + i) * 12; c.fillStyle = '#9a1820'; poly(c, [[x - 110, 0], [x + 110, 0], [x + 110 + sw, 720], [x + sw * .5, 660], [x - 110 + sw, 720]]); c.fill(); hydraSkull(c, x + sw * .5, 300, .2, t + i, '#14080a'); }
   cam(c, { z: 1 + u * .15, cy: H * .6 }, () => { c.fillStyle = '#2a1e18'; rr(c, W / 2 - 220, H * .58, 440, 300, 10); c.fill(); hydraSkull(c, W / 2, H * .7, .16, t, '#9a1820');
-    person(c, W / 2, H * .62, { h: 360, col: '#0d0a0c', rim: '#ff4a3a', helmet: 'cap', pose: 'arms', shieldFront: false }); });
+    person(c, W / 2, H * .62, { k: 'm_hydra_cap_06', h: 360, col: '#0d0a0c', rim: '#ff4a3a', helmet: 'cap', pose: 'arms', shieldFront: false }); });
   for (let i = 0; i < 40; i++) { const x = (i / 40) * W + hash(i) * 30, y = H + 40 + hash(i * 3) * 60 - Math.abs(Math.sin(t * 3 + i)) * 20; c.fillStyle = '#050203'; ell(c, x, y - 140, 34, 40); c.fill(); rr(c, x - 60, y - 105, 120, 200, 40); c.fill(); if (i % 3 === 0) { c.fillRect(x + 30, y - 260 - Math.abs(Math.sin(t * 4 + i)) * 30, 12, 150); } }
 };
 SC.cage = (c, p) => { // bars slam down over hero silhouettes
   const t = p.t, u = p.u; clear(c, '#14161c'); c.fillStyle = rg(c, W / 2, H * .3, 0, 900, [[0, '#3a4250'], [1, '#0a0b0e']]); c.fillRect(0, 0, W, H);
-  ['cap', null, 'ears', null].forEach((k, i) => person(c, W * (.25 + i * .17), H * .92, { h: 520, col: '#1c1f26', rim: '#8fa0c0', helmet: k === 'cap' ? 'cap' : null, ears: k === 'ears', pose: i % 2 ? 'stand' : 'kneel' }));
+  ['cap', null, 'ears', null].forEach((k, i) => person(c, W * (.25 + i * .17), H * .92, { k: ['c_cap_ohotmu2','c_tony','c_storm','c_cyclops'][i % 4], h: 520, col: '#1c1f26', rim: '#8fa0c0', helmet: k === 'cap' ? 'cap' : null, ears: k === 'ears', pose: i % 2 ? 'stand' : 'kneel' }));
   const q = E.outB(clamp(t / .25)); c.save(); c.translate(0, (q - 1) * H);
   for (let i = 0; i < 16; i++) { c.fillStyle = lg(c, i * 128 + 40, 0, i * 128 + 80, 0, [[0, '#2a2e36'], [.5, '#8a93a3'], [1, '#22262e']]); c.fillRect(i * 128 + 40, -20, 40, H + 40); }
   c.fillStyle = '#3a3f4a'; c.fillRect(0, 120, W, 40); c.fillRect(0, H - 160, W, 40); c.restore();
@@ -404,17 +401,16 @@ SC.cityboom = (c, p) => { // night city -> explosion -> ash. a:{at}
 SC.ember = (c, p) => { // a small warm light in ash grows; a:{rise} a silhouette rises with rays
   const t = p.t, u = p.u, a = p.a; clear(c, '#0b0a0c'); drift(c, t, { n: 140, seed: 17, col: '#8a8078', size: 2.2, vx: 10, vy: 30, alpha: .5 });
   const g = lerp(.1, 1, E.inQ(u)); glowSpot(c, W / 2, H * .6, 700 * g, '#ffcf7a', .85); c.fillStyle = '#fff3d0'; circ(c, W / 2, H * .6, 18 + 30 * g); c.fill();
-  if (a.rise) { rays(c, W / 2, H * .6, t, '#ffcf7a', 20, 1600, .25 * u); person(c, W / 2, H * .6 + 360 - E.outC(u) * 160, { h: 620, col: '#2a1c10', rim: '#fff0c0', glow: '#ffd27a', glowR: 60, helmet: 'cap', shield: true, shieldFront: true }); }
-  if (a.kobik && IMGCUT.kobik) { c.save(); c.globalAlpha = .35 + .3 * u; c.globalCompositeOperation = 'screen'; figureCut(c, 'kobik', W / 2, H * 1.05, H * 1.1); c.restore(); person(c, W / 2, H * .7, { h: 260 * (0.6 + u * .5), col: '#ffcf7a', glow: '#ffcf7a', glowR: 50, helmet: 'cap' }); }
+  if (a.rise) { rays(c, W / 2, H * .6, t, '#ffcf7a', 20, 1600, .25 * u); person(c, W / 2, H * .6 + 360 - E.outC(u) * 160, { k: 'c_cap_ohotmu2', h: 620, col: '#2a1c10', rim: '#fff0c0', glow: '#ffd27a', glowR: 60, helmet: 'cap', shield: true, shieldFront: true }); }
+  if (a.kobik && IMGCUT.kobik) { c.save(); c.globalAlpha = .35 + .3 * u; c.globalCompositeOperation = 'screen'; figureCut(c, 'kobik', W / 2, H * 1.05, H * 1.1); c.restore(); person(c, W / 2, H * .7, { k: 'kobik', h: 260 * (0.6 + u * .5), col: '#ffcf7a', glow: '#ffcf7a', glowR: 50, helmet: 'cap' }); }
 };
 SC.hammer = (c, p) => { // Mjolnir on the ground, lightning; a:{lift}
   const t = p.t, u = p.u, a = p.a; clear(c, '#0a0c14'); c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#121a30'], [1, '#05060a']]); c.fillRect(0, 0, W, H);
   const lift = a.lift ? E.inOutC ? 0 : E.outB(clamp((t - .15) / .5)) : 0, bolt = a.lift ? clamp((t - .3) / .2) : (Math.sin(t * 9) > .85 ? 1 : 0);
   ground(c, H * .78, '#1a1c22', '#08090c');
   c.save(); c.translate(W / 2, H * .78 - lift * 420); c.rotate(-lift * .1);
-  c.fillStyle = '#5a3a22'; c.fillRect(-26, -360, 52, 360); c.fillStyle = '#c9a66b'; for (let i = 0; i < 6; i++) c.fillRect(-28, -340 + i * 50, 56, 10);
-  c.fillStyle = lg(c, -230, 0, 230, 0, [[0, '#5a606c'], [.5, '#c9ced8'], [1, '#4a505a']]); rr(c, -230, -10, 460, 260, 30); c.fill(); c.strokeStyle = '#2a2e36'; c.lineWidth = 6; c.strokeRect(-200, 20, 400, 200);
-  if (a.lift) { c.fillStyle = '#ffd8b0'; rr(c, -60, -330, 120, 130, 40); c.fill(); c.fillStyle = '#23407a'; c.fillRect(-70, -520, 140, 200); }
+  if (a.lift) glowSpot(c, 0, -200, 500, '#9fd0ff', .5 * bolt);
+  prop(c, 'p_hammer1', 0, -170, 640, { rot: -2.02, glow: a.lift ? '#9fd0ff' : null });
   c.restore();
   if (bolt > 0) { c.save(); c.strokeStyle = '#e6f0ff'; c.shadowColor = '#9fc4ff'; c.shadowBlur = 40 * S; c.lineWidth = 10; const r = mulberry(Math.floor(t * 12)); c.beginPath(); let x = W / 2, y = 0; c.moveTo(x, y); while (y < H * .78 - lift * 420 - 360) { x += (r() - .5) * 120; y += 60 + r() * 50; c.lineTo(x, y); } c.stroke(); c.restore(); glowSpot(c, W / 2, H * .5, 1100, '#bcd4ff', .5 * bolt); }
 };
