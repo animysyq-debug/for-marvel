@@ -10,7 +10,6 @@ build/acache/
 build/*.wav
 build/*.log
 out/preview/
-out/*.mp4
 build/stems/
 build/*.mp4
 build/*.part*.mp4
