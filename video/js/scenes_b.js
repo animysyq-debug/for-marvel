@@ -223,14 +223,17 @@ SC.mask = (c, p) => { // PNG Superior armour paper puppet: extreme close-up on t
   c.restore();
   if (!a.dim) { const gx = lerp(-W * .3, W * 1.3, (t * .5) % 1); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = lg(c, gx - 120, 0, gx + 120, 0, [[0, 'rgba(255,255,255,0)'], [.5, 'rgba(255,250,230,.25)'], [1, 'rgba(255,255,255,0)']]); c.fillRect(0, 0, W, H); c.restore(); }
 };
-SC.contract = (c, p) => { // a hand offers a contract: "ҚОЛ ҚОЙ" blinking
-  const t = p.t, u = p.u, a = p.a; clear(c, '#0e0f14'); c.fillStyle = rg(c, W / 2, H / 2, 0, 1000, [[0, '#3a3424'], [1, '#07080b']]); c.fillRect(0, 0, W, H);
-  const q = E.outC(clamp(t / .6)); c.save(); c.translate(lerp(W * 1.2, W * .55, q), H * .55); c.rotate(-.08);
-  c.fillStyle = lg(c, 0, -60, 0, 60, [[0, '#f4f2ec'], [1, '#a0a6b2']]); rr(c, 200, -70, 900, 140, 60); c.fill(); c.fillStyle = '#c9a03a'; rr(c, 120, -90, 160, 180, 50); c.fill();
-  c.fillStyle = PAPER; c.save(); c.rotate(.05); c.fillRect(-420, -300, 560, 640); c.fillStyle = '#2a2018'; ctext(c, 'КЕЛІСІМ-ШАРТ', -140, -240, { size: 46, fam: F.title, fill: '#2a2018', shadow: false });
-  for (let i = 0; i < 9; i++) { c.fillStyle = '#7a6a58'; c.fillRect(-380, -170 + i * 40, 480 - (i % 3) * 60, 12); }
-  const bl = a.blink ? (Math.sin(t * 8) > 0 ? 1 : .3) : 1; c.globalAlpha = bl; c.strokeStyle = '#c0392b'; c.lineWidth = 6; c.strokeRect(-380, 220, 480, 80); ctext(c, 'ҚОЛ ҚОЙ ✍', -140, 262, { size: 48, fam: F.title, fill: '#c0392b', shadow: false }); c.restore();
-  c.restore();
+SC.contract = (c, p) => { // the Superior armour (paper puppet) pushes a contract at us: "ҚОЛ ҚОЙ" blinking, slow push-in
+  const t = p.t, u = p.u; clear(c, '#0e0f14'); c.fillStyle = rg(c, W / 2, H / 2, 0, 1000, [[0, '#3a3424'], [1, '#07080b']]); c.fillRect(0, 0, W, H); hud(c, t, '#f0c75e');
+  const z = 1 + u * .14; c.save(); c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-W / 2, -H / 2);
+  puppet(c, 'p_simarmor', W * .74, H * 1.55, H * 1.7, { t, rim: '#f0c75e', bend: -.04 + Math.sin(t * 1.3) * .02, hinge: .4 });
+  const q = E.outC(clamp(t / .6)); c.save(); c.translate(lerp(W * 1.1, W * .4, q), H * .52 + Math.sin(t * 2) * 8); c.rotate(-.06 + Math.sin(t * 1.5) * .02);
+  c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 30 * S; c.fillStyle = PAPER; c.fillRect(-280, -320, 560, 640); c.shadowBlur = 0;
+  ctext(c, 'КЕЛІСІМ-ШАРТ', 0, -260, { size: 46, fam: F.title, fill: '#2a2018', shadow: false });
+  for (let i = 0; i < 9; i++) { c.fillStyle = '#7a6a58'; c.fillRect(-240, -190 + i * 40, 480 - (i % 3) * 60, 12); }
+  c.globalAlpha = Math.sin(t * 8) > 0 ? 1 : .35; c.strokeStyle = '#c0392b'; c.lineWidth = 6; c.strokeRect(-240, 200, 480, 80); ctext(c, 'ҚОЛ ҚОЙ', 0, 242, { size: 48, fam: F.title, fill: '#c0392b', shadow: false });
+  c.restore(); c.restore();
+  drift(c, t, { n: 40, seed: 12, col: '#f0c75e', size: 2, glow: true, alpha: .35 });
 };
 SC.spell = (c, p) => { // giant spell circle in the sky over hero/villain silhouettes; a:{invert}
   const t = p.t, u = p.u, a = p.a; nightSky(c, t, '#0a0a18', '#2a1a3a', false); skyline(c, H * .9, '#0a0a12', 61);
