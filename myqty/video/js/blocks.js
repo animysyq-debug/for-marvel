@@ -243,7 +243,7 @@ SC.cards = (c, p) => {
     c.save(); c.translate(x, y); c.scale(z, z); c.rotate(((i * 37) % 9 - 4) * .01);
     const ch = cw * 1.45; c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 40 * S; c.fillStyle = '#f3ead6'; c.fillRect(-cw / 2 - 10, -ch / 2 - 10, cw + 20, ch + 20); c.shadowColor = 'transparent';
     c.fillStyle = (a.cols && a.cols[i]) || pal.acc; c.fillRect(-cw / 2, -ch / 2, cw, ch); c.fillStyle = rg(c, 0, -40, 10, cw, [[0, 'rgba(255,255,255,.5)'], [1, 'rgba(0,0,0,.3)']]); c.fillRect(-cw / 2, -ch / 2, cw, ch);
-    figFit(c, k, -cw / 2 + 10, -ch / 2 + 10, cw - 20, ch - 110, { t, rim: '#fff', paper: 3, jitter: .2 });
+    if (a.imgs) drawImgBox(c, a.imgs[i], -cw / 2 + 10, -ch / 2 + 10, cw - 20, ch - 110, 1.0, .5, .3, { cover: true }); else figFit(c, k, -cw / 2 + 10, -ch / 2 + 10, cw - 20, ch - 110, { t, rim: '#fff', paper: 3, jitter: .2 });
     c.fillStyle = '#111'; c.fillRect(-cw / 2, ch / 2 - 90, cw, 90); ctext(c, (a.names || [])[i] || '', 0, ch / 2 - 45, { size: 44, fam: F.body, w: 900, fill: '#fff', shadow: false, maxW: cw - 20 });
     if (a.cross && a.cross[i] && t > (a.t0 ?? 0) + i * per + .35) { c.strokeStyle = '#d0101e'; c.lineWidth = 22; c.beginPath(); c.moveTo(-cw / 2, -ch / 2); c.lineTo(cw / 2, ch / 2); c.moveTo(cw / 2, -ch / 2); c.lineTo(-cw / 2, ch / 2); c.stroke(); }
     c.restore(); });

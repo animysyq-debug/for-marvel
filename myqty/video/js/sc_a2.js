@@ -197,3 +197,28 @@ SC.drop = (c, p) => { // macro: a drop of blood falls in slow motion onto dry cr
     if (a.green) glowSpot(c, cx, gy + 10, 300 * s, '#7aff5a', .4 * s); }
   drift(c, t, { n: 40, seed: 21, col: '#ffb080', size: 2, vy: -8, alpha: .3 });
 };
+SC.council = (c, p) => { // heroes (self-drawn silhouettes) around a round table under one hanging lamp; a.eye: red glint in the dark at time
+  const a = p.a, t = p.t, u = p.u; clear(c, '#06060a'); const cx = W * .5, ty = H * .7;
+  cam(c, { z: lerp(1, 1.08, E.sine(u)), x: lerp(-40, 40, u) }, () => {
+    c.strokeStyle = '#333'; c.lineWidth = 3; c.beginPath(); c.moveTo(cx, 0); c.lineTo(cx, H * .3); c.stroke();
+    const sw = Math.sin(t * 1.1) * 12; c.fillStyle = '#20202a'; poly(c, [[cx - 90 + sw, H * .3], [cx + 90 + sw, H * .3], [cx + 40 + sw, H * .24], [cx - 40 + sw, H * .24]]); c.fill();
+    c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = lg(c, 0, H * .3, 0, H, [[0, 'rgba(255,220,160,.35)'], [1, 'rgba(255,220,160,0)']]); poly(c, [[cx - 90 + sw, H * .3], [cx + 90 + sw, H * .3], [cx + 700, H], [cx - 700, H]]); c.fill(); c.restore();
+    for (let i = 0; i < 7; i++) { const an = Math.PI * (1.08 + i * .14), x = cx + Math.cos(an) * 640, y = ty + Math.sin(an) * 120 + 10; man(c, x, y + 230, 400 + (i % 3) * 20, { col: '#050508', t: t + i, rim: '#ffd8a0', flip: x > cx }); }
+    c.fillStyle = '#1a140e'; ell(c, cx, ty, 560, 110); c.fill(); c.strokeStyle = 'rgba(255,210,150,.5)'; c.lineWidth = 4; ell(c, cx, ty, 560, 110); c.stroke();
+    for (let i = 0; i < 4; i++) { const x = cx - 300 + i * 200; man(c, x, H + 260, 520, { col: '#020204', t: t + i * 2, rim: '#ffb070', flip: i > 1 }); }
+  });
+  if (a.eye != null && t > a.eye) { const q = clamp((t - a.eye) / .3); for (const dx of [-26, 26]) glowSpot(c, W * .9 + dx, H * .28, 40 + 40 * q, '#ff1a2a', q); }
+};
+SC.reality = (c, p) => { // red magic rewrites reality: house / tree / moon pop in and out of existence; a.mode 'erase'|'create'
+  const a = p.a, t = p.t, u = p.u; stage(c, p, 'night'); const gy = H * .8; c.fillStyle = '#0a0810'; c.fillRect(0, gy, W, H - gy);
+  const objs = [[W * .25, 'house'], [W * .52, 'tree'], [W * .78, 'moon']];
+  objs.forEach(([x, kind], i) => { const ti = .3 + i * .55, q = clamp((t - ti) / .35), vis = a.mode === 'create' ? q : 1 - q;
+    if (q > 0 && q < 1) { glowSpot(c, x, kind === 'moon' ? H * .3 : gy - 150, 300, '#ff2a4a', .8 * Math.sin(q * Math.PI)); sparks(c, t, x, kind === 'moon' ? H * .3 : gy - 150, 50, '#ff5a7a', i + 30); }
+    if (vis <= 0) { c.save(); c.setLineDash([12, 12]); c.strokeStyle = 'rgba(255,60,90,.45)'; c.lineWidth = 3; c.strokeRect(x - 130, kind === 'moon' ? H * .3 - 90 : gy - 300, 260, kind === 'moon' ? 180 : 300); c.restore(); return; }
+    c.save(); c.globalAlpha = vis; c.translate(x, kind === 'moon' ? H * .3 : gy); c.scale(vis * .3 + .7, vis * .3 + .7);
+    if (kind === 'house') { c.fillStyle = '#2a1a22'; c.fillRect(-120, -200, 240, 200); c.fillStyle = '#3a1a26'; poly(c, [[-150, -200], [0, -310], [150, -200]]); c.fill(); c.fillStyle = '#ffcf7a'; c.fillRect(-70, -150, 50, 50); c.fillRect(20, -150, 50, 50); }
+    else if (kind === 'tree') { c.fillStyle = '#1a1210'; c.fillRect(-16, -180, 32, 180); c.fillStyle = '#1a2a1a'; circ(c, 0, -230, 110); c.fill(); circ(c, -70, -180, 70); c.fill(); circ(c, 70, -180, 70); c.fill(); }
+    else { glowSpot(c, 0, 0, 220, '#f2e6c8', .4); c.fillStyle = '#f2e6c8'; circ(c, 0, 0, 80); c.fill(); }
+    c.restore(); });
+  drift(c, t, { n: 60, seed: 31, col: '#ff4a6a', size: 3, glow: true, vy: -30, alpha: .45 });
+};
