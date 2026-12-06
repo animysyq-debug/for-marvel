@@ -56,7 +56,7 @@ function smoke(c, t, col = '#222', a = .5, n = 7, seed = 2) { const r = mulberry
 // ---------- figures: real cutouts with rim light + grade, never cropped ----------
 // fig(c,k,x,yFeet,h,o) o:{rim,glow,aura,tint,tintA,dark,flip,rot,alpha,t,paper(border)}
 // cutouts whose source ends at the waist/knees: always anchored below the frame so the cut never shows
-const BUST = new Set(['t_18', 'w_15', 'i_thanos', 'h_11', 'w_antman']);
+const BUST = new Set(['t_18', 'w_15', 'i_thanos', 'h_11', 'i_tony_mcu']);
 function fig(c, k, x, y, h, o = {}) {
   if (!IMGCUT[k]) return false;
   if (BUST.has(k)) y = Math.max(y, H + 6);
