@@ -181,3 +181,19 @@ SC.multi = (c, p) => { // multiverse: several portals with real images, camera d
     c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = '#ff3a6a'; c.lineWidth = 10; c.shadowColor = '#ff2a5a'; c.shadowBlur = 40 * S; c.beginPath(); c.arc(x, y, R, t * 2 + i, t * 2 + i + 5.2); c.stroke(); c.restore(); });
   speedLines(c, p.T, W / 2, H / 2, '#ff8aa0', .2);
 };
+TR.bolt = (c, A, B, p) => { // Thor: a forked lightning bolt splits the frame, white flash, B behind it
+  blit(c, p < .45 ? A : B); const fl = Math.floor(p * 10); const k = 1 - Math.abs(p - .45) / .55;
+  c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(200,225,255,${clamp(k) * .7})`; c.fillRect(0, 0, W, H); c.restore();
+  if (k > .2) { bolt(c, W * (.35 + hash(fl) * .3), -40, W * (.4 + hash(fl + 2) * .2), H + 40, fl + 11, 14); bolt(c, W * .5, H * .3, W * (.1 + hash(fl + 4) * .2), H * .8, fl + 3, 6); }
+};
+SC.drop = (c, p) => { // macro: a drop of blood falls in slow motion onto dry cracked soil, soaks in; faint green glow after
+  const a = p.a, t = p.t, u = p.u; sky(c, ['#0a0504', '#24100a', '#3a1a0e']); const gy = H * .72;
+  c.fillStyle = lg(c, 0, gy, 0, H, [[0, '#4a2414'], [1, '#1a0a06']]); c.fillRect(0, gy, W, H - gy);
+  c.strokeStyle = '#1a0a06'; c.lineWidth = 4; for (let i = 0; i < 18; i++) { const r = mulberry(i + 70); let x = W * r(), y = gy + r() * (H - gy); c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (r() - .5) * 220; y += (r() - .3) * 60; c.lineTo(x, y); } c.stroke(); }
+  glowSpot(c, W * .5, gy - 60, 700, '#ff7a3a', .25); const T = a.T ?? 1.6, fall = clamp(t / T), dy = lerp(H * .2, gy - 60, fall ** 1.6), cx = W * .5;
+  if (fall < 1) { c.save(); c.translate(cx, dy); c.scale(2.6, 2.6); c.translate(-cx, -dy); c.shadowColor = '#ff2a2a'; c.shadowBlur = 30 * S; c.fillStyle = rg(c, cx - 8, dy - 10, 2, 40, [[0, '#ff5a5a'], [1, '#7a0a10']]); c.beginPath(); c.moveTo(cx, dy - 60); c.bezierCurveTo(cx + 30, dy - 10, cx + 34, dy + 30, cx, dy + 34); c.bezierCurveTo(cx - 34, dy + 30, cx - 30, dy - 10, cx, dy - 60); c.fill(); c.restore(); }
+  else { const s = clamp((t - T) / 1.2); c.fillStyle = `rgba(120,10,16,${.9 - s * .5})`; ell(c, cx, gy + 10, 90 + s * 260, 22 + s * 50); c.fill();
+    burst(c, clamp((t - T) / .6), cx, gy, { n: 40, col: '#c01820', speed: 700, grav: 900, size: 12 });
+    if (a.green) glowSpot(c, cx, gy + 10, 300 * s, '#7aff5a', .4 * s); }
+  drift(c, t, { n: 40, seed: 21, col: '#ffb080', size: 2, vy: -8, alpha: .3 });
+};
