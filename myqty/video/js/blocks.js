@@ -213,13 +213,13 @@ SC.split = (c, p) => {
 SC.kwbg = (c, p) => { const pal = p.pal, t = p.t, a = p.a; stage(c, p, a.set || 'space', { neb: a.col || pal.acc, nx: W / 2, ny: H / 2 }); rays(c, W / 2, H / 2, t, a.col || pal.glow, 22, 1600, .14); if (a.k) { c.save(); c.globalAlpha = .55; figFit(c, a.k, W * .25, H * .1, W * .5, H * .95, { t, rim: pal.rim, dark: a.dark }); c.restore(); } drift(c, t, { n: 90, seed: 5, col: a.col || pal.glow, size: 3, glow: true, vx: 0, vy: -60, alpha: .6 }); };
 // kinetic keyword (fx): each word slams in on its own beat, last word coloured, glitch offset
 function kw2(c, txt, t, d, o, pal) {
-  const words = txt.split(' '), size = o.size || 150, y = o.y ?? H * .5, per = o.per ?? .12, col = o.col || pal.hi;
+  const words = txt.split(' '); let size = o.size || 150; font(c, size, F.body, 900); const wmax = Math.max(...words.map(w => c.measureText(w).width)); if (wmax > W * .84) size *= W * .84 / wmax; const _sz = size, y = o.y ?? H * .5, per = o.per ?? .12, col = o.col || pal.hi;
   font(c, size, F.body, 900); const sp = size * .28; let lines = [[]], lw = 0; const maxW = W * .86;
   words.forEach(w => { const ww = c.measureText(w).width; if (lw + ww > maxW && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push(w); lw += ww + sp; });
   const out = clamp((t - d + .2) / .2); let wi = 0;
   c.save(); c.globalAlpha = 1 - out; c.textBaseline = 'middle'; c.lineJoin = 'round';
   lines.forEach((ln, li) => { let tw = 0; ln.forEach(w => tw += c.measureText(w).width + sp); tw -= sp; let x = W / 2 - tw / 2; const ly = y + (li - (lines.length - 1) / 2) * size * 1.05;
-    ln.forEach(w => { const ww = c.measureText(w).width, q = clamp((t - wi * per) / .16); if (q > 0) { const z = lerp(2.4, 1, E.outX(q)); c.save(); c.translate(x + ww / 2, ly); c.scale(z, z); const last = o.allCol || wi >= words.length - (o.colN ?? 1);
+    ln.forEach(w => { const ww = c.measureText(w).width, q = clamp((t - wi * per) / .16); if (q > 0) { const xc = x + ww / 2, zcap = Math.max(1, 2 * Math.min(xc - W * .02, W * .98 - xc) / ww), z = Math.min(zcap, lerp(2.4, 1, E.outX(q))); c.save(); c.translate(x + ww / 2, ly); c.scale(z, z); const last = o.allCol || wi >= words.length - (o.colN ?? 1);
       if (q < 1) c.translate((hash(t * 91 + wi) - .5) * 24, (hash(t * 57 + wi) - .5) * 24);
       c.textAlign = 'center'; c.strokeStyle = '#000'; c.lineWidth = size * .16; c.strokeText(w, 0, 4);
       c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgba(255,0,60,.6)'; c.fillText(w, -4 * (1 - q) - 3, 0); c.fillStyle = 'rgba(0,220,255,.5)'; c.fillText(w, 4 * (1 - q) + 3, 0);

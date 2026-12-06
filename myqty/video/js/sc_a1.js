@@ -184,7 +184,7 @@ SC.pov = (c, p) => { // first-person: eyelids blink, blurry room, a stranger at 
   const t = p.t, u = p.u, a = p.a; c.save(); c.filter = `blur(${(3 + 3 * Math.sin(t * 2)) * S}px)`; sky(c, ['#5a4a5a', '#8a7070', '#4a3a40']); c.fillStyle = '#f0e0b8'; c.fillRect(W * .68, H * .16, 320, 420); glowSpot(c, W * .74, H * .3, 600, '#ffe8b0', .5);
   man(c, W * .1, H * 1.2, 1000, { col: '#1a1418', t, flip: true }); c.filter = 'none'; c.restore();
   if (a.k) { c.save(); c.filter = `blur(${(1.5 + Math.sin(t * 3)) * S}px)`; card(c, a.k, W * .48, H * .56, 560, { rot: -.06 + u * .05 }); c.restore(); }
-  const bl = Math.max(0, Math.sin(t * 2.6)) ** 30, lid = .04 + bl * .55; c.fillStyle = '#000'; c.beginPath(); c.rect(0, 0, W, H); ell(c, W / 2, H / 2, W * .66, H * (.66 - lid)); c.fill('evenodd');
+  const bl = Math.max(0, Math.sin(t * 2.6)) ** 30, lid = .04 + bl * .55; c.fillStyle = '#000'; c.beginPath(); c.rect(0, 0, W, H); c.moveTo(W / 2 + W * .66, H / 2); c.ellipse(W / 2, H / 2, W * .66, Math.max(1, H * (.66 - lid)), 0, 0, TAU); c.fill('evenodd');
 };
 SC.lair = (c, p) => { // Brood hive: organic ribs, eggs, insect silhouettes (real Brood cutout)
   const t = p.t, u = p.u, a = p.a; clear(c, '#0a0a04'); glowSpot(c, W / 2, H * .4, 900, '#b8d03a', .22);
