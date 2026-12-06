@@ -13,3 +13,5 @@ out/preview/
 build/stems/
 build/*.mp4
 build/*.part*.mp4
+myqty/build/
+myqty/out/*.mp4
