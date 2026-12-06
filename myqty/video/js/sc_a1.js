@@ -178,8 +178,7 @@ SC.dna = (c, p) => { // DNA double helix: blue human strand mixes with red Kree 
 SC.photos = (c, p) => { // memories scatter like photographs (real comic panels), camera passes through
   const t = p.t, u = p.u, a = p.a; stage(c, p, a.set || 'space', { neb: '#ff9a3a' }); const ks = a.ks, r = mulberry(5);
   ks.forEach((k, i) => { const ang = r() * TAU, sp = 300 + r() * 600, e = E.outC(u), x = W / 2 + Math.cos(ang) * sp * e * (a.out === false ? 0 : 1), y = H / 2 + Math.sin(ang) * sp * e * .7; const z = 1 + e * (r() * .6);
-    c.save(); c.translate(x, y); c.scale(z, z); c.globalAlpha = a.fade ? 1 - u * .8 : 1; card(c, k, 0, 0, 330, { rot: (r() - .5) * .6 + e * (r() - .5), paper: '#fff', border: 16 }); c.restore(); });
-  if (a.gray) { c.save(); c.globalCompositeOperation = 'saturation'; c.fillStyle = `rgba(0,0,0,${u})`; c.fillRect(0, 0, W, H); c.restore(); }
+    c.save(); c.translate(x, y); c.scale(z, z); c.globalAlpha = a.fade ? 1 - u * .7 : 1; if (a.gray) c.filter = `grayscale(${u})`; card(c, k, 0, 0, 330, { rot: (r() - .5) * .6 + e * (r() - .5), paper: '#fff', border: 16 }); c.restore(); });
 };
 SC.pov = (c, p) => { // first-person: eyelids blink, blurry room, a stranger holds your photos
   const t = p.t, u = p.u, a = p.a; c.save(); c.filter = `blur(${(6 + 6 * Math.sin(t * 2)) * S}px)`; sky(c, ['#3a3040', '#5a4a50', '#2a2028']); c.fillStyle = '#e8d8b0'; c.fillRect(W * .62, H * .2, 300, 400); glowSpot(c, W * .7, H * .3, 500, '#ffe8b0', .4);
