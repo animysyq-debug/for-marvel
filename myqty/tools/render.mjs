@@ -10,7 +10,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 let chromium; try { chromium = require('playwright').chromium; } catch { chromium = (await import('/usr/local/lib/node_modules/playwright/index.js')).chromium; }
-const ROOT = resolve(new URL('..', import.meta.url).pathname);
+const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 const mode = args[0], scale = parseFloat(opt('--scale', mode === 'video' ? '1' : '.5'));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };

@@ -27,9 +27,9 @@ SC.desert = (c, p) => {
     tower(c, W * .72, hz + 10, 420);
     c.fillStyle = '#3a1e10'; poly(c, [[W * .14, hz + 40], [W * .18, hz - 40], [W * .32, hz - 40], [W * .36, hz + 40]]); c.fill(); c.fillStyle = '#ffcf7a'; c.fillRect(W * .2, hz - 22, 60, 16); // bunker
     if (v === 'jeep' || v === 'wide') { const jx = v === 'jeep' ? lerp(W * .1, W * .55, u) : W * .45; c.fillStyle = '#1a0e08'; rr(c, jx - 60, hz + 60, 120, 40, 8); c.fill(); circ(c, jx - 38, hz + 104, 16); c.fill(); circ(c, jx + 38, hz + 104, 16); c.fill(); smoke(c, t, '#c08a5a', .35, 4, 9); man(c, jx - 10, hz + 64, 70, { col: '#1a0e08' }); }
-    if (v === 'run') { const x = lerp(W * .3, W * .5, u); man(c, x, hz + 140, 220, { pose: 'run', t, col: '#120a06' }); man(c, W * .55, hz + 130, 170, { col: '#120a06' }); speedLines(c, p.T, x, hz, '#ffe0b0', .2); }
+    if (v === 'run') { const x = lerp(W * .25, W * .55, u); man(c, x + 260, H * .97, 470, { col: '#120a06', rim: '#ffb070', t }); man(c, x, H * 1.04, 640, { pose: 'run', t, col: '#120a06', rim: '#ffb070' }); smoke(c, t, '#c08a5a', .3, 4, 11); speedLines(c, p.T, x, hz, '#ffe0b0', .25); }
   });
-  if (v === 'binoc') { c.save(); c.fillStyle = '#000'; c.beginPath(); c.rect(0, 0, W, H); ell(c, W * .36, H / 2, 380, 340); ell(c, W * .64, H / 2, 380, 340); c.fill('evenodd'); c.restore(); }
+  if (v === 'binoc') { clear(TMP2, '#000'); TMP2.save(); TMP2.globalCompositeOperation = 'destination-out'; TMP2.fillStyle = '#000'; ell(TMP2, W * .36, H / 2, 380, 340); TMP2.fill(); ell(TMP2, W * .64, H / 2, 380, 340); TMP2.fill(); TMP2.restore(); blit(c, TMP2); }
 };
 // ---------- printing press: rollers, grey ink that will not print evenly ----------
 SC.press = (c, p) => {

@@ -111,9 +111,9 @@ SC.cover = (c, p) => {
   c.globalAlpha = .12; c.fillStyle = patt(c, DOTS); c.fillRect(-cw / 2, -ch / 2, cw, ch); c.globalAlpha = 1; c.restore();
   // masthead
   c.fillStyle = '#111'; c.fillRect(-cw / 2, -ch / 2, cw, 170);
-  ctext(c, a.num, -cw / 2 + 70, -ch / 2 + 86, { size: 110, fam: F.body, w: 900, fill: '#ffd23a', stroke: '#000', sw: 8, align: 'center', shadow: false });
-  ctext(c, 'ЕҢ МЫҚТЫ', -cw / 2 + 140, -ch / 2 + 58, { size: 50, fam: F.body, w: 900, fill: '#fff', align: 'left', shadow: false });
-  ctext(c, 'НҰСҚАЛАР', -cw / 2 + 140, -ch / 2 + 116, { size: 50, fam: F.body, w: 900, fill: '#e8202a', align: 'left', shadow: false });
+  ctext(c, a.num, -cw / 2 + 82, -ch / 2 + 86, { size: 92, maxW: 150, fam: F.body, w: 900, fill: '#ffd23a', stroke: '#000', sw: 8, align: 'center', shadow: false });
+  ctext(c, 'ЕҢ МЫҚТЫ', -cw / 2 + 178, -ch / 2 + 58, { size: 50, fam: F.body, w: 900, fill: '#fff', align: 'left', shadow: false });
+  ctext(c, 'НҰСҚАЛАР', -cw / 2 + 178, -ch / 2 + 116, { size: 50, fam: F.body, w: 900, fill: '#e8202a', align: 'left', shadow: false });
   c.fillStyle = '#fff'; c.fillRect(cw / 2 - 120, -ch / 2 + 22, 96, 126); ctext(c, a.year || '', cw / 2 - 72, -ch / 2 + 85, { size: 34, fam: F.body, w: 900, fill: '#111', shadow: false });
   // title band
   c.fillStyle = 'rgba(0,0,0,.75)'; c.fillRect(-cw / 2, ch / 2 - 150, cw, 150);
@@ -230,7 +230,7 @@ function kw2(c, txt, t, d, o, pal) {
 function yearLabel(c, txt, t, d, pal, o) {
   const q = clamp(t / .2), out = clamp((t - d + .25) / .25), z = lerp(2.2, 1, E.outX(q));
   c.save(); c.globalAlpha = 1 - out; c.translate(o.x ?? W * .5, o.y ?? H * .5); c.scale(z, z); c.rotate(-.04);
-  ctext(c, txt, 0, 0, { size: o.size || 240, fam: F.body, w: 900, fill: o.col || pal.hi, stroke: '#000', sw: 16 });
+  ctext(c, txt, 0, 0, { size: o.size || 150, fam: F.body, w: 900, fill: o.col || pal.hi, stroke: '#000', sw: 14, maxW: W * .86 });
   if (o.sub) ctext(c, o.sub, 0, (o.size || 240) * .62, { size: 54, fam: F.body, w: 800, fill: '#fff', stroke: '#000', sw: 8 });
   c.restore();
 }

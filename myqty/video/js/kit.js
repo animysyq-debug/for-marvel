@@ -120,7 +120,7 @@ function drawCaption(c, T, pal) {
   const size = cap.size || 64, lines = cap.lines; const y0 = 150;
   c.save(); c.textBaseline = 'middle'; c.textAlign = 'left'; c.lineJoin = 'round';
   lines.forEach((ln, li) => {
-    font(c, size, F.body, 900); const sp = size * .28; let tw = 0; ln.forEach(w => tw += c.measureText(w[0]).width + sp); tw -= sp;
+    font(c, size, F.body, 900); const sp = size * .36; let tw = 0; ln.forEach(w => tw += c.measureText(w[0]).width + sp); tw -= sp;
     let x = W / 2 - tw / 2; const y = y0 + li * size * 1.08;
     ln.forEach(w => {
       const ww = c.measureText(w[0]).width, age = T - w[1], a = clamp(age / .12 + 1), sc = age < 0 ? .92 : 1 + .14 * Math.max(0, 1 - age / .16) * (age >= 0 ? 1 : 0);

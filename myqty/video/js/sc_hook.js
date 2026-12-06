@@ -1,19 +1,31 @@
 // sc_hook.js — hook: night store robbery, morgue, midnight clock, the sheet moves, Hulk rises through the wall.
 'use strict';
-// generic self-drawn human silhouette (no Marvel character): pose 'stand'|'gun'|'fall'|'run'|'lie'
+// generic self-drawn human silhouette (no Marvel character), drawn as ONE solid shape with tapered limbs and a rim glow
+// pose 'stand'|'gun'|'hands'|'run'; o:{rot,flip,col,rim,hood,t}
 function man(c, x, y, h, o = {}) {
-  const pose = o.pose || 'stand', t = o.t || 0; c.save(); c.translate(x, y); c.rotate(o.rot || 0); c.scale(o.flip ? -h / 100 : h / 100, h / 100);
-  c.fillStyle = o.col || '#05030a'; if (o.rim) { c.shadowColor = o.rim; c.shadowBlur = 18 * S; }
-  const sw = Math.sin(t * 9) * (pose === 'run' ? 1 : 0);
-  ell(c, 0, -91, 7.5, 9); c.fill(); // head
-  if (o.hood) { ell(c, 0, -93, 9.5, 10.5); c.fill(); }
-  poly(c, [[-11, -80], [11, -80], [13, -45], [9, -40], [-9, -40], [-13, -45]]); c.fill(); // torso
-  c.lineCap = 'round'; c.strokeStyle = c.fillStyle; c.lineWidth = 7;
-  const limb = (pts) => { c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke(); };
-  limb([[-6, -42], [-8 - sw * 8, -20], [-9 - sw * 10, 0]]); limb([[6, -42], [8 + sw * 8, -20], [9 + sw * 10, 0]]); // legs
-  if (pose === 'gun') { c.lineWidth = 6; limb([[-10, -76], [-16, -58], [-12, -44]]); limb([[10, -76], [32, -72], [52, -72]]); c.fillRect(48, -77, 22, 7); c.fillRect(50, -72, 6, 10); }
-  else if (pose === 'hands') { c.lineWidth = 6; limb([[-10, -76], [-22, -86], [-24, -102]]); limb([[10, -76], [22, -86], [24, -102]]); }
-  else { c.lineWidth = 6; limb([[-10, -76], [-15 + sw * 10, -56], [-14 + sw * 12, -40]]); limb([[10, -76], [15 - sw * 10, -56], [14 - sw * 12, -40]]); }
+  const pose = o.pose || 'stand', t = o.t || 0, sw = pose === 'run' ? Math.sin(t * 9) : Math.sin(t * 1.3) * .08;
+  c.save(); c.translate(x, y); c.rotate(o.rot || 0); c.scale(o.flip ? -h / 100 : h / 100, h / 100);
+  const P = new Path2D();
+  const seg = (x1, y1, x2, y2, w1, w2) => { const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+    P.moveTo(x1 + nx * w1 / 2, y1 + ny * w1 / 2); P.lineTo(x2 + nx * w2 / 2, y2 + ny * w2 / 2); P.lineTo(x2 - nx * w2 / 2, y2 - ny * w2 / 2); P.lineTo(x1 - nx * w1 / 2, y1 - ny * w1 / 2); P.closePath();
+    P.moveTo(x2 + w2 / 2, y2); P.arc(x2, y2, w2 / 2, 0, TAU); P.moveTo(x1 + w1 / 2, y1); P.arc(x1, y1, w1 / 2, 0, TAU); };
+  const limb = (a, b, cc, w1, w2, w3) => { seg(a[0], a[1], b[0], b[1], w1, w2); seg(b[0], b[1], cc[0], cc[1], w2, w3); };
+  // head + neck (+hood)
+  P.moveTo(6.6, -93); P.ellipse(0, -93, 6.4, 7.6, 0, 0, TAU); seg(0, -86, 0, -82, 5.5, 6);
+  if (o.hood) { P.moveTo(-8, -84); P.bezierCurveTo(-11, -96, -6, -104, 1, -104); P.bezierCurveTo(8, -104, 11, -95, 8, -84); P.closePath(); }
+  // torso (jacket) + hips
+  P.moveTo(-13.5, -82); P.bezierCurveTo(-15, -70, -11.5, -58, -10.5, -46); P.lineTo(10.5, -46); P.bezierCurveTo(11.5, -58, 15, -70, 13.5, -82); P.bezierCurveTo(6, -85, -6, -85, -13.5, -82); P.closePath();
+  // legs
+  limb([-5, -47], [-6 - sw * 9, -24], [-6.5 - sw * 12, -3], 9.5, 7, 5); limb([5, -47], [6 + sw * 9, -24], [6.5 + sw * 12, -3], 9.5, 7, 5);
+  P.moveTo(-6.5 - sw * 12 + 7, -1.5); P.ellipse(-4 - sw * 12, -1.5, 6.5, 2.6, 0, 0, TAU); P.moveTo(6.5 + sw * 12 + 9, -1.5); P.ellipse(9 + sw * 12, -1.5, 6.5, 2.6, 0, 0, TAU);
+  // arms
+  if (pose === 'gun') { limb([-12, -79], [-17, -62], [-12, -50], 6.5, 5.5, 4.5); limb([12, -79], [30, -77.5], [50, -77], 6.5, 5.5, 4.5);
+    P.rect(47, -81.5, 21, 6.5); P.rect(49, -76, 5.5, 9); }
+  else if (pose === 'hands') { limb([-12, -79], [-22, -88], [-23, -104], 6.5, 5.5, 4.5); limb([12, -79], [22, -88], [23, -104], 6.5, 5.5, 4.5); }
+  else { limb([-12.5, -79], [-15.5 + sw * 10, -62], [-14.5 + sw * 14, -46], 6.5, 5.5, 4.5); limb([12.5, -79], [15.5 - sw * 10, -62], [14.5 - sw * 14, -46], 6.5, 5.5, 4.5); }
+  const col = o.col || '#05030a';
+  if (o.rim) { c.save(); c.shadowColor = o.rim; c.shadowBlur = 26 * S; c.fillStyle = o.rim; c.fill(P, 'nonzero'); c.restore(); c.save(); c.translate(o.flip ? -.9 : .9, .6); c.fillStyle = col; c.fill(P, 'nonzero'); c.restore(); }
+  c.fillStyle = lg(c, 0, -104, 0, 0, [[0, mix(col, '#ffffff', .07)], [1, col]]); c.fill(P, 'nonzero');
   c.restore();
 }
 function rain(c, t, a = .35, n = 160, ang = .18) { const r = mulberry(5); c.save(); c.strokeStyle = `rgba(190,200,255,${a})`; c.lineWidth = 1.5; for (let i = 0; i < n; i++) { const x = (r() * (W + 300) + t * 300 * ang) % (W + 300) - 150, y = (r() * H + t * 1400 * (.7 + r() * .5)) % (H + 100) - 50; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 40 * ang, y + 40); c.stroke(); } c.restore(); }
@@ -160,5 +172,5 @@ SC.silhouetteRed = (c, p) => { // final teaser: only a red silhouette (Wanda) be
   const t = p.t, u = p.u, a = p.a; stage(c, p, 'red', { mx: W / 2, my: H * .42, mr: 300 });
   cam(c, { z: lerp(a.z0 ?? 1, a.z1 ?? 1.12, E.sine(u)), cy: H * .45 }, () => { silh(c, a.k || 'w_wanda', W / 2, H * 1.04, H * .95, '#000', { t, rim: '#ff1a2a' }); });
   smoke(c, t, '#5a0a14', .45, 6, 4); drift(c, t, { n: 70, seed: 3, col: '#ff2a3a', size: 3, glow: true, vy: -30, alpha: .55 });
-  if (a.eyes && t > a.eyes) { const q = clamp((t - a.eyes) / .15); glowSpot(c, W / 2 - 26, H * .245, 40 * q, '#ff3050', 1); glowSpot(c, W / 2 + 26, H * .245, 40 * q, '#ff3050', 1); }
+  if (a.eyes && t > a.eyes) { const q = clamp((t - a.eyes) / .15), z = lerp(a.z0 ?? 1, a.z1 ?? 1.12, E.sine(u)), ey = H * .45 + (H * 1.04 - H * .95 * (a.eyeY ?? .935) - H * .45) * z, ex = W / 2 + (a.eyeX ?? 0) * z; glowSpot(c, ex - 14 * z, ey, 34 * q * z, '#ff3050', 1); glowSpot(c, ex + 14 * z, ey, 34 * q * z, '#ff3050', 1); }
 };
