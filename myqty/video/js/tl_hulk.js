@@ -1,3 +1,4 @@
+Object.assign(SAFE2, { h_00: [0, 0, .87, 1], h_01: [0, 0, .87, 1], h_immortal50: [0, .13, 1, 1], s_af15: [0, 0, .86, 1] }); // comics-code / MC boxes and logo cut away
 // tl_hulk.js — №1 МӘҢГІ ХАЛК 87.1 – 237.4. Gamma green; desert -> space -> hell. Signature: gamma shockwave + ground crack.
 TL.hulk = B => {
   const s = B.s, G = '#7dff3a';

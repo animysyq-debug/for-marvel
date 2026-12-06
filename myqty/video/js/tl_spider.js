@@ -1,7 +1,7 @@
 // tl_spider.js — №2 ҒАРЫШТЫҚ ӨРМЕКШІ АДАМ 237.4 – 394.5. White-cosmic + deep blue NYC night. Signature: web-pull / white flash.
 Object.assign(SAFE2, { // 1989 covers: cut the publisher corner box (top-left) and the barcode block
-  s_07: [0, .17, 1, .9], s_08: [0, .17, 1, .9], s_09: [0, .16, 1, .9], s_10: [0, .1, 1, .86], s_asm327: [0, .17, 1, .9], s_asm329: [0, .17, 1, .9],
-  s_spec158: [0, .17, 1, .9], s_spec160: [0, .17, 1, .9], s_web59: [0, .17, 1, .9] });
+  s_07: [.16, .17, 1, .9], s_08: [.16, .17, 1, .9], s_09: [.16, .16, 1, .9], s_10: [.16, .1, 1, .86], s_asm327: [.16, .17, 1, .9], s_asm329: [.16, .17, 1, .9],
+  s_spec158: [.16, .17, 1, .9], s_spec160: [.16, .17, 1, .9], s_web59: [.16, .17, 1, .9] });
 TL.spider = B => {
   const s = B.s, Wc = '#e6f2ff';
   B.sec(238.4, 'spider', 'spider');

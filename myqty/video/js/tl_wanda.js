@@ -1,5 +1,5 @@
 // tl_wanda.js — №6 ФИНАЛ: СКАРЛЕТ УИЧ 852.0 – 1025.3. Blood-red chaos, black, red moon. Signature: red ink / chaos burst / shatter.
-Object.assign(SAFE2, { w_11: [0, .2, 1, .9], w_12: [0, .22, 1, 1], w_xm4: [0, .06, 1, 1] });
+Object.assign(SAFE2, { w_11: [0, .2, 1, .9], w_12: [0, .3, 1, .98], w_xm4: [0, .06, 1, 1] });
 TL.wanda = B => {
   const s = B.s, R = '#ff2a3a', Pk = '#ff7a9a';
   B.sec(852.3, 'wanda', 'wanda');
