@@ -1,0 +1,15 @@
+{
+ "lufs": -14.0,
+ "true_peak_db": -2.27,
+ "sample_peak_db": -2.28,
+ "lra": 3.83,
+ "momentary_max": -7.75,
+ "momentary_max_t": 1044.7,
+ "tail_50ms_db": -25.3,
+ "last_480_zero": true,
+ "seconds": 1083.3041,
+ "limiter_max_gr_db": 0.01,
+ "output": "myqty/build/master.wav",
+ "pass": true,
+ "fails": []
+}

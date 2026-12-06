@@ -1,0 +1,138 @@
+# CREDITS — «Марвел батырларының ең мықты нұсқалары»
+
+## Дауыс
+- Авторлық дикторлық мәтін: `myqty/input/voiceover.mp3` (пайдаланушының материалы).
+
+## Музыка — Mixkit (Mixkit Stock Music Free License, https://mixkit.co/license/#musicFree)
+
+- «Vastness» — Andrew Ev (https://assets.mixkit.co/music/184/184.mp3)
+- «Echoes» — Andrew Ev (https://assets.mixkit.co/music/188/188.mp3)
+- «Driving Ambition» — Ahjay Stelino (https://assets.mixkit.co/music/32/32.mp3)
+- «Silent Descent» — Eugenio Mininni (https://assets.mixkit.co/music/614/614.mp3)
+- «Dark Shadows» — Ahjay Stelino (https://assets.mixkit.co/music/64/64.mp3)
+- «Piano Horror» — Francisco Alvear (https://assets.mixkit.co/music/671/671.mp3)
+- «Epical Drums 02» — Grigoriy Nuzhny (https://assets.mixkit.co/music/677/677.mp3)
+- «Epical Drums 03» — Grigoriy Nuzhny (https://assets.mixkit.co/music/678/678.mp3)
+- «Epical Drums 04» — Grigoriy Nuzhny (https://assets.mixkit.co/music/679/679.mp3)
+- «Epical Drums 05» — Grigoriy Nuzhny (https://assets.mixkit.co/music/680/680.mp3)
+- «Epical Drums 06» — Grigoriy Nuzhny (https://assets.mixkit.co/music/686/686.mp3)
+- «Games Music» — Grigoriy Nuzhny (https://assets.mixkit.co/music/706/706.mp3)
+- «Epic Games» — Ahjay Stelino (https://assets.mixkit.co/music/76/76.mp3)
+- «I Won't surrender» — Michael Ramir C. (https://assets.mixkit.co/music/846/846.mp3)
+- «Fright Night» — Michael Ramir C. (https://assets.mixkit.co/music/871/871.mp3)
+- «Vampires in the City» — Michael Ramir C. (https://assets.mixkit.co/music/892/892.mp3)
+
+## Дыбыс эффектілері мен амбиенттер — Freesound (Creative Commons 0)
+
+- amb/city_night: «Downtown LA, Little Tokyo, late night semi distant traffic.wav» — janbezouska — https://freesound.org/s/330427/
+- amb/desert_wind: «Temple Cave Desert Storm» — szegvari — https://freesound.org/s/540837/
+- amb/desert_wind: «Looping Gentle Wind Ambience on an Open Desert Plain.wav» — dhallcomposer — https://freesound.org/s/697217/
+- amb/fire: «Fire Auto - car on fire» — florianreichelt — https://freesound.org/s/563765/
+- amb/jet_flyby: «air show flyby 2007-08-18.wav» — xyzr_kx — https://freesound.org/s/40625/
+- amb/night_crickets: «Night Crickets Back Porch.aiff» — hdfreema — https://freesound.org/s/333221/
+- amb/rain_night: «steady rain in the city.wav» — roofusj — https://freesound.org/s/217236/
+- amb/room_tone_hum: «RoomTone.Buzzy.Hum2.wav» — jessepash — https://freesound.org/s/139969/
+- amb/space_drone: «Soft Tonal Wind_01» — janbezouska — https://freesound.org/s/397091/
+- amb/wind_strong: «WIND BLOWING.mp3» — Podcapocalipsis — https://freesound.org/s/521696/
+- amb/wind_strong: «Ambiance_Wind_Strong_Warehouse_Loop.wav» — Nox_Sound — https://freesound.org/s/591664/
+- live/monster_growl: «Monster Roar 2.wav» — quadraslayer — https://freesound.org/s/398908/
+- live/monster_growl: «DRAGON_ROAR.wav» — JoelAudio — https://freesound.org/s/85568/
+- sfx/anvil: «Anvil Hit 1» — michorvath — https://freesound.org/s/270589/
+- sfx/anvil: «Metal Plate Hit 6» — loganzsound — https://freesound.org/s/784157/
+- sfx/beep_countdown: «Film Countdown.flac» — qubodup — https://freesound.org/s/182110/
+- sfx/body_fall: «Thud / Falling on wooden floor / Snapping, breaking neck» — Breviceps — https://freesound.org/s/447922/
+- sfx/body_fall: «BODY FALL - V HVY - DIRT» — leonelmail — https://freesound.org/s/504626/
+- sfx/bone_crack: «Necksnap_build.wav» — danielrutterfilms — https://freesound.org/s/134025/
+- sfx/bone_crack: «Major punch» — janbezouska — https://freesound.org/s/399183/
+- sfx/boom_sub: «Ramon's Sexy Sub Drop 6000» — IV_Studios_666 — https://freesound.org/s/346316/
+- sfx/boom_sub: «sub bass 4 secondsssss.wav» — uzerx — https://freesound.org/s/59540/
+- sfx/boom_sub: «sub bass 5 secondsssss.wav» — uzerx — https://freesound.org/s/59541/
+- sfx/braam: «BRAAMS and TIMPANI» — XHALE303 — https://freesound.org/s/592041/
+- sfx/braam: «Braam» — unfa — https://freesound.org/s/647712/
+- sfx/braam: «DSGNBram_BramDistorted01_InMotionAudio_FREESampleSunday.wav» — InMotionAudio — https://freesound.org/s/697057/
+- sfx/camera_shutter: «Vintage Camera Flash Powder and Shutter» — Werra — https://freesound.org/s/232130/
+- sfx/camera_shutter: «cameraflash.mp3» — seedlife — https://freesound.org/s/371090/
+- sfx/camera_shutter: «iOS Camera flash» — Rvgerxini — https://freesound.org/s/455511/
+- sfx/click: «hint.wav» — dland — https://freesound.org/s/320181/
+- sfx/click: «Videogame Menu BUTTON CLICK» — Christopherderp — https://freesound.org/s/342200/
+- sfx/clock_tick: «Clock ticking» — Mortifreshman — https://freesound.org/s/237210/
+- sfx/crack_ground: «Rock destroy» — Bertsz — https://freesound.org/s/524312/
+- sfx/debris: «Nổ 4» — SieuAmThanh — https://freesound.org/s/620229/
+- sfx/disintegrate: «sandfall5.wav» — Wagna — https://freesound.org/s/326304/
+- sfx/disintegrate: «Stone.ogg» — egomassive — https://freesound.org/s/536803/
+- sfx/ecg: «Heart Monitor Beep» — samfk360 — https://freesound.org/s/148897/
+- sfx/electric_zap: «ELECTRIC_ZAP_001.wav» — JoelAudio — https://freesound.org/s/136542/
+- sfx/electric_zap: «Electrical Shock (Zap).wav» — BigKahuna360 — https://freesound.org/s/160421/
+- sfx/energy_charge: «Ion Cannon Blast» — Qvantor — https://freesound.org/s/881260/
+- sfx/explosion: «Big Boom» — unfa — https://freesound.org/s/189779/
+- sfx/finger_snap: «[Perc] Short Click/Snap Perc» — waveplaySFX — https://freesound.org/s/399934/
+- sfx/fire_burst: «Sliding Trailer Woosh» — qubodup — https://freesound.org/s/171255/
+- sfx/fire_burst: «Basic Fire whoosh» — LookIMadeAThing — https://freesound.org/s/260554/
+- sfx/glass_shatter: «Glass Smash.wav» — chewiesmissus — https://freesound.org/s/244238/
+- sfx/glass_shatter: «Car Crash (with Glass)» — magnuswaker — https://freesound.org/s/592388/
+- sfx/glitch: «Glitch Computer» — TheMinkman — https://freesound.org/s/434657/
+- sfx/glitch: «Digital Glitch_v1.wav» — tadaizm — https://freesound.org/s/458065/
+- sfx/glitch: «interference.aif» — electrosnail — https://freesound.org/s/58929/
+- sfx/gunshot: «Heathers Gunshot Effect2.wav» — okieactor — https://freesound.org/s/415912/
+- sfx/gunshot: «AR15 pistol shot» — michorvath — https://freesound.org/s/427598/
+- sfx/heartbeat: «Four Heartbeats HQ_BeatSmith.wav» — Lunardrive — https://freesound.org/s/22416/
+- sfx/impact_cine: «Cinematic Impact» — deleted_user_3277771 — https://freesound.org/s/177242/
+- sfx/impact_cine: «Dramatic Hit» — qubodup — https://freesound.org/s/222517/
+- sfx/impact_cine: «Cinematic Hit With Horns.wav» — DeVern — https://freesound.org/s/427803/
+- sfx/insect_swarm: «Wasps.wav» — deleted_user_2104797 — https://freesound.org/s/164486/
+- sfx/laser: «Laser» — plasterbrain — https://freesound.org/s/351811/
+- sfx/laser: «LazerCannon.ogg» — mango777 — https://freesound.org/s/547441/
+- sfx/magic_shimmer: «Shimmer» — adh.dreaming — https://freesound.org/s/632344/
+- sfx/magic_shimmer: «Mysterious Sparkle Flourish» — SkySpeira — https://freesound.org/s/844398/
+- sfx/metal_door: «Opening Door Handle» — amholma — https://freesound.org/s/344355/
+- sfx/metal_slam: «Door Smash 3» — qubodup — https://freesound.org/s/218888/
+- sfx/metal_slam: «Gates of Hell 2 (Gate Slam 2)» — magnuswaker — https://freesound.org/s/530061/
+- sfx/page_flip: «Page Turn» — davidbain — https://freesound.org/s/136778/
+- sfx/page_flip: «Page Turn 01» — LilMati — https://freesound.org/s/397548/
+- sfx/page_flip: «turnPage.mp3» — partheeban — https://freesound.org/s/457767/
+- sfx/paper_slide: «PaperSlide.wav» — eyesonlegs — https://freesound.org/s/464302/
+- sfx/paper_slide: «dropping and sliding paper.wav» — 123jorre456 — https://freesound.org/s/46625/
+- sfx/piano_note: «Mi.WAV» — LuckyLux — https://freesound.org/s/386721/
+- sfx/power_down: «Machine Shutdown» — PatrickLieberkind — https://freesound.org/s/207321/
+- sfx/power_down: «power-down-01.wav» — newagesoup — https://freesound.org/s/348249/
+- sfx/power_up: «Power on» — colorsCrimsonTears — https://freesound.org/s/532290/
+- sfx/power_up: «Title: Electric Power On #1 ATP2-(CC0)» — ATP2-kh — https://freesound.org/s/844243/
+- sfx/punch: «fast simple chop 5.aif» — dave.des — https://freesound.org/s/127197/
+- sfx/punch: «whip02.wav» — snowflakes — https://freesound.org/s/72190/
+- sfx/punch: «whip03.wav» — snowflakes — https://freesound.org/s/72191/
+- sfx/reverse_cymbal: «reverse crash.wav» — genocidalguitar — https://freesound.org/s/110218/
+- sfx/reverse_cymbal: «cymbal-reversed-glassy-resonance.wav» — burnttoys — https://freesound.org/s/9523/
+- sfx/riser: «Riser Hit sfx 062» — AudioPapkin — https://freesound.org/s/715353/
+- sfx/rumble: «Cracking Earthquake (cracking soil, cracking stone)» — uagadugu — https://freesound.org/s/222521/
+- sfx/servo: «MOTRSrvo_Locking mechanism Sound of a Digital Locker Vault Electronic Safe_The SFX Company_Free Sfx Pack 01.wav» — thesfxcompany — https://freesound.org/s/612274/
+- sfx/servo: «Robot walk, looped» — Magnesus — https://freesound.org/s/729437/
+- sfx/shell_casing: «Small_Bullet_Very_Soft_Hit_07» — BlondPanda — https://freesound.org/s/778028/
+- sfx/stamp: «traditional stamp.wav» — I.fekry — https://freesound.org/s/470710/
+- sfx/stamp: «Thump.mp3» — mpuffenbarger — https://freesound.org/s/683031/
+- sfx/sub_drop: «SUB A# 2 secs.wav» — uzerx — https://freesound.org/s/63138/
+- sfx/swish: «Fast Swoosh.wav» — swidmark — https://freesound.org/s/171321/
+- sfx/swish: «Swing Woosh» — Jofae — https://freesound.org/s/389590/
+- sfx/swish: «Fast Sword Swing Sound» — qubodup — https://freesound.org/s/60004/
+- sfx/tape_rewind: «Fast Forward Music» — unfa — https://freesound.org/s/198161/
+- sfx/thunder: «Thunderclap» — Fission9 — https://freesound.org/s/534023/
+- sfx/thunder_crack: «Thunderclap» — Fission9 — https://freesound.org/s/534023/
+- sfx/thunder_crack: «Closeup Thunder Strike 01» — loganzsound — https://freesound.org/s/840628/
+- sfx/tick_click: «Click Tick.wav» — malle99 — https://freesound.org/s/384187/
+- sfx/tick_click: «Soft UI Button Click» — Jummit — https://freesound.org/s/528561/
+- sfx/tv_static: «continuous static.wav» — Jace — https://freesound.org/s/35291/
+- sfx/water_drop: «Water_drop_9.wav» — deleted_user_2104797 — https://freesound.org/s/166325/
+- sfx/water_drop: «Single Water Drop» — paespedro — https://freesound.org/s/174718/
+- sfx/whoosh: «fast simple chop 5.aif» — dave.des — https://freesound.org/s/127197/
+- sfx/whoosh: «swoosh» — Halgrimm — https://freesound.org/s/169867/
+- sfx/whoosh: «Whoosh» — qubodup — https://freesound.org/s/60013/
+- sfx/whoosh: «quick woosh» — florianreichelt — https://freesound.org/s/683101/
+- sfx/whoosh_deep: «Cinematic Woosh SFX-010.wav» — AudioPapkin — https://freesound.org/s/648729/
+- sfx/whoosh_deep: «Cinematic Woosh SFX-014.wav» — AudioPapkin — https://freesound.org/s/649061/
+- sfx/whoosh_deep: «Woosh - Ukulele 6 Slow» — Sadiquecat — https://freesound.org/s/743004/
+
+## Суреттер
+- Кейіпкерлер суреттері, комикс беттері мен мұқабалары: Marvel Database (marvel.fandom.com) — пайдаланушы берген материалдар; Marvel логотипі кесіліп алынған.
+- Өзіміз салған элементтер: силуэттер, кеме, қала, порталдар, эффектілер, HUD, шкалалар.
+
+## Қаріптер
+- Oswald, Montserrat, Rubik (Glitch, Wet Paint, Burned, Dirt), PT Mono — Google Fonts (SIL Open Font License).
