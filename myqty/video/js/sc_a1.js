@@ -43,16 +43,16 @@ SC.press = (c, p) => {
   });
 };
 // ---------- spaceship (self-drawn): exile launch, brood ship, Thanos warship. a.mode 'launch'|'fly'|'attack'|'pierce'|'charge' ----------
-function ship(c, x, y, s, col = '#2a2e38', glow = '#7fd0ff', rot = 0) { c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); c.fillStyle = col; poly(c, [[-260, 0], [-120, -70], [200, -40], [300, 0], [200, 40], [-120, 70]]); c.fill(); c.fillStyle = mix(col, '#000', .4); poly(c, [[-120, -70], [-60, -150], [40, -40]]); c.fill(); poly(c, [[-120, 70], [-60, 150], [40, 40]]); c.fill(); for (let i = 0; i < 6; i++) { c.fillStyle = glow; c.fillRect(-80 + i * 40, -10, 18, 8); } glowSpot(c, -270, 0, 120, glow, .8); c.restore(); }
+function ship(c, x, y, s, col = '#2a2e38', glow = '#7fd0ff', rot = 0) { c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); glowSpot(c, 0, 0, 420, glow, .25); c.shadowColor = glow; c.shadowBlur = 24 * S; c.fillStyle = lg(c, 0, -150, 0, 150, [[0, mix(col, '#ffffff', .35)], [1, col]]); poly(c, [[-260, 0], [-120, -70], [200, -40], [300, 0], [200, 40], [-120, 70]]); c.fill(); c.fillStyle = mix(col, '#000', .4); poly(c, [[-120, -70], [-60, -150], [40, -40]]); c.fill(); poly(c, [[-120, 70], [-60, 150], [40, 40]]); c.fill(); for (let i = 0; i < 6; i++) { c.fillStyle = glow; c.fillRect(-80 + i * 40, -10, 18, 8); } glowSpot(c, -270, 0, 120, glow, .8); c.restore(); }
 SC.ship = (c, p) => {
   const a = p.a, t = p.t, u = p.u, m = a.mode || 'fly', big = a.big;
   if (m === 'attack' || m === 'pierce') { stage(c, p, 'battle'); } else stage(c, p, a.set || 'space', { neb: a.neb || '#3a5aff' });
   if (m === 'launch') { ship(c, W / 2, lerp(H * .85, -200, E.inQ(u)), .9, '#3a4048', '#9dff5a', -Math.PI / 2); smoke(c, t, '#8a8070', .5, 7, 3); return; }
-  if (m === 'fly') { ship(c, lerp(-300, W + 300, u), H * .5 + Math.sin(t) * 30, a.s || .8, a.col, a.glow, .05); speedLines(c, p.T, W * .2, H / 2, '#fff', .15); return; }
-  if (m === 'attack') { const sx = W * .5 + Math.sin(t * .4) * 40, sy = H * .22; c.save(); c.translate(sx, sy); c.scale(2.6, 1.3); ship(c, 0, 0, 1, '#1e1a22', '#ffb03a'); c.restore();
+  if (m === 'fly') { ship(c, lerp(W * .12, W * .88, u), H * .5 + Math.sin(t) * 30, a.s || .8, a.col, a.glow, .05); speedLines(c, p.T, W * .2, H / 2, '#fff', .15); return; }
+  if (m === 'attack') { const sx = W * .5 + Math.sin(t * .4) * 40, sy = H * .22; c.save(); c.translate(sx, sy); c.scale(2.6, 1.3); ship(c, 0, 0, 1, '#4a3a40', '#ffb03a'); c.restore();
     for (let i = 0; i < 6; i++) { const ph = (t * 1.6 + i / 6) % 1, x0 = sx + (i - 2.5) * 180; c.save(); c.strokeStyle = `rgba(255,180,80,${1 - ph})`; c.lineWidth = 8; c.shadowColor = '#ff9a3a'; c.shadowBlur = 20 * S; c.beginPath(); c.moveTo(x0, sy + 120); c.lineTo(x0 + ph * 120, sy + 120 + ph * 700); c.stroke(); c.restore(); if (ph > .85) glowSpot(c, x0 + 120, sy + 820, 200, '#ff8a2a', .8); }
     for (let i = 0; i < 9; i++) man(c, 150 + i * 200, H * .98, 140 + (i % 3) * 30, { col: '#0a0806', pose: i % 2 ? 'stand' : 'run', t }); return; }
-  if (m === 'pierce') { const sx = W * .5, sy = H * .32; c.save(); c.translate(sx, sy); c.scale(2.8, 1.4); ship(c, 0, 0, 1, '#1e1a22', '#ffb03a'); c.restore();
+  if (m === 'pierce') { const sx = W * .5, sy = H * .32; c.save(); c.translate(sx, sy); c.scale(2.8, 1.4); ship(c, 0, 0, 1, '#4a3a40', '#ffb03a'); c.restore();
     const q = E.inQ(clamp(u * 1.4)), px = lerp(W * .1, W * .95, q), py = lerp(H * .9, -100, q); c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(255,220,140,.8)'; c.lineWidth = 30; c.shadowColor = '#ffcf6a'; c.shadowBlur = 60 * S; c.beginPath(); c.moveTo(W * .1, H * .9); c.lineTo(px, py); c.stroke(); glowSpot(c, px, py, 240, '#fff6d0', 1); c.restore();
     if (q > .45) { const b = clamp((q - .45) / .55); burst(c, b, sx, sy, { n: 140, col: '#ffb03a', speed: 1400, shard: true, size: 14, grav: 300 }); glowSpot(c, sx, sy, 900 * b, '#ff7a2a', .7 * (1 - b * .5)); } return; }
   if (m === 'charge') { ship(c, W / 2, H / 2, 1.6, '#3a3a44', '#ffd27a'); const q = u; c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 12; i++) { c.strokeStyle = `rgba(255,${180 + i * 5},80,${.5 * q})`; c.lineWidth = 6; c.beginPath(); c.moveTo(W / 2 - 400 + i * 70, H / 2 - 60); c.lineTo(W / 2 - 400 + i * 70 + Math.sin(t * 20 + i) * 20, H / 2 + 60); c.stroke(); } c.restore(); glowSpot(c, W / 2, H / 2, 900 * q, '#ffd27a', .6 * q); if (a.k) fig(c, a.k, W * .5, H * .62, H * .35, { t, aura: '#ffb02a', rim: '#fff' }); }
@@ -180,10 +180,11 @@ SC.photos = (c, p) => { // memories scatter like photographs (real comic panels)
   ks.forEach((k, i) => { const ang = r() * TAU, sp = 300 + r() * 600, e = E.outC(u), x = W / 2 + Math.cos(ang) * sp * e * (a.out === false ? 0 : 1), y = H / 2 + Math.sin(ang) * sp * e * .7; const z = 1 + e * (r() * .6);
     c.save(); c.translate(x, y); c.scale(z, z); c.globalAlpha = a.fade ? 1 - u * .7 : 1; if (a.gray) c.filter = `grayscale(${u})`; card(c, k, 0, 0, 330, { rot: (r() - .5) * .6 + e * (r() - .5), paper: '#fff', border: 16 }); c.restore(); });
 };
-SC.pov = (c, p) => { // first-person: eyelids blink, blurry room, a stranger holds your photos
-  const t = p.t, u = p.u, a = p.a; c.save(); c.filter = `blur(${(6 + 6 * Math.sin(t * 2)) * S}px)`; sky(c, ['#3a3040', '#5a4a50', '#2a2028']); c.fillStyle = '#e8d8b0'; c.fillRect(W * .62, H * .2, 300, 400); glowSpot(c, W * .7, H * .3, 500, '#ffe8b0', .4);
-  if (a.k) card(c, a.k, W * .4, H * .55, 520, { rot: -.1 }); man(c, W * .3, H * 1.1, 900, { col: '#100c12', t }); c.filter = 'none'; c.restore();
-  const bl = Math.max(0, Math.sin(t * 2.6) ** 30), lid = .08 + bl * .5; c.fillStyle = '#000'; c.beginPath(); c.rect(0, 0, W, H); ell(c, W / 2, H / 2, W * .62, H * (.62 - lid)); c.fill('evenodd');
+SC.pov = (c, p) => { // first-person: eyelids blink, blurry room, a stranger at the edge holds your memories (real panels)
+  const t = p.t, u = p.u, a = p.a; c.save(); c.filter = `blur(${(3 + 3 * Math.sin(t * 2)) * S}px)`; sky(c, ['#5a4a5a', '#8a7070', '#4a3a40']); c.fillStyle = '#f0e0b8'; c.fillRect(W * .68, H * .16, 320, 420); glowSpot(c, W * .74, H * .3, 600, '#ffe8b0', .5);
+  man(c, W * .1, H * 1.2, 1000, { col: '#1a1418', t, flip: true }); c.filter = 'none'; c.restore();
+  if (a.k) { c.save(); c.filter = `blur(${(1.5 + Math.sin(t * 3)) * S}px)`; card(c, a.k, W * .48, H * .56, 560, { rot: -.06 + u * .05 }); c.restore(); }
+  const bl = Math.max(0, Math.sin(t * 2.6)) ** 30, lid = .04 + bl * .55; c.fillStyle = '#000'; c.beginPath(); c.rect(0, 0, W, H); ell(c, W / 2, H / 2, W * .66, H * (.66 - lid)); c.fill('evenodd');
 };
 SC.lair = (c, p) => { // Brood hive: organic ribs, eggs, insect silhouettes (real Brood cutout)
   const t = p.t, u = p.u, a = p.a; clear(c, '#0a0a04'); glowSpot(c, W / 2, H * .4, 900, '#b8d03a', .22);
