@@ -1,0 +1,5 @@
+{"mus/epic_action":{"q":"epic cinematic orchestral action music","min":60,"max":400,"n":4},
+ "mus/epic_trailer":{"q":"epic trailer music loop","min":30,"max":400,"n":4},
+ "mus/dark_tension":{"q":"dark tension cinematic music","min":40,"max":400,"n":3},
+ "mus/drone_dark":{"q":"dark ambient drone","min":30,"max":300,"n":2},
+ "mus/heroic":{"q":"heroic orchestral music","min":40,"max":400,"n":3}}

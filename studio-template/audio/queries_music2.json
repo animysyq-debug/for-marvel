@@ -1,0 +1,6 @@
+{"mus/orch_epic":{"q":"orchestral epic","min":40,"max":400,"n":5},
+ "mus/cine_trailer":{"q":"cinematic trailer","min":40,"max":400,"n":5},
+ "mus/battle":{"q":"battle music","min":40,"max":400,"n":4},
+ "mus/action_drums":{"q":"action percussion music","min":30,"max":400,"n":4},
+ "mus/hybrid":{"q":"hybrid orchestral cinematic","min":30,"max":400,"n":4},
+ "mus/suspense":{"q":"suspense music cinematic","min":30,"max":400,"n":4}}

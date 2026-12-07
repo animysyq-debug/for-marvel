@@ -1,0 +1,17 @@
+node_modules/
+build/cache/
+*.tmp
+build/sfx_raw/
+build/music_raw/
+build/music_mk/
+build/img/
+build/prev/
+build/acache/
+build/*.wav
+build/*.log
+out/preview/
+build/stems/
+build/*.mp4
+build/*.part*.mp4
+myqty/build/
+myqty/out/*.mp4

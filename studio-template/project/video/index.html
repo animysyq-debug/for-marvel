@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>PROJECT TITLE</title>
+<link rel="stylesheet" href="fonts.css">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+</head><body>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<!-- engine: shared look (halftone, paper, captions, transitions) + scene library -->
+<script src="js/core.js"></script><script src="js/fx.js"></script><script src="js/paper.js"></script><script src="js/kit.js"></script>
+<script src="js/blocks.js"></script><script src="js/sc_hook.js"></script><script src="js/sc_a1.js"></script><script src="js/sc_a2.js"></script>
+<!-- generated from the voice: tools/audio_edit.py -> build/retime.js ; tools/align.py -> build/script_words.js -->
+<script src="../build/retime.js"></script><script src="../build/script_words.js"></script>
+<script src="js/tl_core.js"></script>
+<!-- one tl_<section>.js per section; add it here AND to TLORDER in tl_core.js -->
+<script src="js/tl_starter.js"></script>
+<script src="js/main.js"></script>
+</body></html>
