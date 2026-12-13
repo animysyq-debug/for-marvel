@@ -1,0 +1,51 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../video/fonts.css">
+<style>
+html,body{margin:0;background:#000}
+#t{position:relative;width:1280px;height:720px;overflow:hidden;background:radial-gradient(ellipse 70% 80% at 52% 36%,#ff4a22 0%,#c4151c 32%,#5c0a10 66%,#140204 100%);font-family:'Montserrat'}
+canvas{position:absolute;inset:0}
+.ch{position:absolute;filter:contrast(1.08) saturate(1.1) drop-shadow(0 0 3px rgba(255,235,190,.9)) drop-shadow(0 0 26px rgba(255,150,40,.45)) drop-shadow(0 14px 18px rgba(0,0,0,.65))}
+.halftone{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(0,0,0,.55) 38%,transparent 42%);background-size:9px 9px;
+ -webkit-mask-image:radial-gradient(ellipse 75% 85% at 50% 40%,transparent 35%,#000 100%);mix-blend-mode:multiply}
+.shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(8,0,2,.92) 0%,rgba(8,0,2,.72) 24%,rgba(8,0,2,0) 52%)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(0,0,0,.72) 100%)}
+.tx{position:absolute;left:0;right:0;text-align:center;font-weight:900;text-transform:uppercase;white-space:nowrap;transform:skewX(-7deg) rotate(-2.2deg)}
+.tx span{position:absolute;left:0;right:0}
+.bk{-webkit-text-stroke:22px #000;color:#000;text-shadow:0 10px 0 #000,0 0 40px rgba(0,0,0,.9)}
+.l1{top:440px;font-size:178px;line-height:1}
+.l1 .fr{background:linear-gradient(#fff6a8 0%,#ffd21f 45%,#ff8a00 100%);-webkit-background-clip:text;color:transparent}
+.l2{top:598px;font-size:92px;line-height:1}
+.l2 .fr{background:linear-gradient(#fff 0%,#ffe9e0 60%,#ff6a55 100%);-webkit-background-clip:text;color:transparent}
+.l2 .bk{-webkit-text-stroke:16px #000}
+.rib{position:absolute;left:34px;top:26px;padding:8px 26px 10px;background:#d4101c;color:#fff;font-weight:900;font-size:40px;letter-spacing:1px;transform:skewX(-9deg) rotate(-2deg);border:5px solid #000;box-shadow:7px 7px 0 #000;text-transform:uppercase}
+.rib i{display:block;transform:skewX(9deg);font-style:normal}
+.grain{position:absolute;inset:0;opacity:.18;mix-blend-mode:overlay}
+</style></head><body><div id="t">
+<canvas id="bg" width="1280" height="720"></canvas>
+<img class="ch" id="c_logan" src="img/logan_oml_cover2.png">
+<img class="ch" id="c_hydra" src="img/m_hydra_cap_06.png">
+<img class="ch" id="c_zim" src="img/zombie_ironman.png">
+<img class="ch" id="c_strange" src="img/strange_supreme.png">
+<img class="ch" id="c_maestro" src="img/maestro.png">
+<img class="ch" id="c_sim" src="img/p_simarmor.png">
+<div class="halftone"></div><div class="shade"></div><div class="vig"></div>
+<div class="tx l1"><span class="bk">ЕҢ ЗҰЛЫМ</span><span class="fr">ЕҢ ЗҰЛЫМ</span></div>
+<div class="tx l2"><span class="bk">НҰСҚАЛАРЫ</span><span class="fr">НҰСҚАЛАРЫ</span></div>
+<div class="rib"><i>МАРВЕЛ БАТЫРЛАРЫНЫҢ</i></div>
+<canvas class="grain" id="gr" width="1280" height="720"></canvas>
+</div>
+<script>
+let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+document.getElementById('c_logan').style.filter='brightness(1.35) contrast(1.05) saturate(1.2) drop-shadow(0 0 3px rgba(255,235,190,.9)) drop-shadow(0 0 26px rgba(255,150,40,.45)) drop-shadow(0 14px 18px rgba(0,0,0,.65))';
+const L={c_logan:[-95,40,0,720],c_hydra:[105,0,0,540],c_zim:[930,0,0,340],c_strange:[690,48,0,640],c_maestro:[385,0,0,730],c_sim:[272,140,0,570]};
+for(const [id,[x,y,,h]] of Object.entries(L)){const e=document.getElementById(id);e.style.left=x+'px';e.style.top=y+'px';e.style.height=h+'px';}
+// bg: rays + embers + smoke
+const c=document.getElementById('bg').getContext('2d');
+c.translate(640,260);
+for(let i=0;i<46;i++){const a=i/46*Math.PI*2+rnd()*.08,w=.03+rnd()*.05;c.fillStyle=`rgba(255,${150+rnd()*90|0},60,${.07+rnd()*.12})`;c.beginPath();c.moveTo(0,0);c.arc(0,0,1300,a,a+w);c.closePath();c.fill();}
+c.setTransform(1,0,0,1,0,0);
+for(let i=0;i<9;i++){const x=rnd()*1280,y=420+rnd()*300,r=90+rnd()*160,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(20,4,6,.55)');g.addColorStop(1,'rgba(20,4,6,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);}
+for(let i=0;i<260;i++){const x=rnd()*1280,y=rnd()*720,r=.8+rnd()*3.2,a=.35+rnd()*.65;c.fillStyle=`rgba(255,${120+rnd()*110|0},40,${a})`;c.shadowColor='#ff8a1e';c.shadowBlur=10;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+// grain
+const g=document.getElementById('gr').getContext('2d'),d=g.createImageData(1280,720);for(let i=0;i<d.data.length;i+=4){const v=rnd()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}g.putImageData(d,0,0);
+window.__ok=Promise.all([...document.images].map(i=>i.decode())).then(()=>document.fonts.load("900 100px Montserrat","ӘҒҚҢӨҰҮҺІ ЕҢ")).then(()=>document.fonts.ready).then(()=>true);
+</script></body></html>
